@@ -1,5 +1,5 @@
 ---
-name: "Miss Kudi Productions — Lagos Garment Manufacturing Atelier"
+name: "Miss Kuddy Global Resources Enterprises Ltd — Lagos Garment Manufacturing Atelier"
 version: "2.0.0"
 genre: "editorial"
 posture: "restrained"
@@ -78,13 +78,13 @@ motion:
   durationLong: "480ms"
 ---
 
-# Miss Kudi Productions — Design System (`DESIGN.md`)
+# Miss Kuddy Global Resources Enterprises Ltd — Design System (`DESIGN.md`)
 
 Governed by [Hallmark v2.0](https://github.com/nutlope/hallmark) (`editorial` genre, `restrained` posture) and tokenized across `src/app/tokens.css`, `src/app/base.css`, and `src/app/globals.css`.
 
 ## Overview
 
-Miss Kudi Productions is a B2B garment manufacturing atelier at **1 Alawode Street, Surulere, Lagos**, operating three specialized divisions under one roof in Surulere. Surfaces draw from unbleached pattern paper, warm ivory spec sheets, botanical olive ink, brass pattern weights, and structured factory job tickets.
+Miss Kuddy Global Resources Enterprises Ltd is a B2B garment manufacturing atelier at **1, Alawode Street, Kilo, Surulere, Lagos** (`08183477399` · `misskudy@gmail.com`), operating three specialized divisions under one roof in Surulere. Surfaces draw from unbleached pattern paper, warm ivory spec sheets, botanical olive ink, brass pattern weights, and structured factory job tickets.
 
 ## Colors
 

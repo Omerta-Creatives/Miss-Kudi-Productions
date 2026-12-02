@@ -242,7 +242,7 @@ export const facilityHighlights: FacilityHighlight[] = [
   {
     code: "Division 01: Bulk sewing floor",
     name: "Surulere Cut-and-Sew Production Floor",
-    location: "1 Alawode Street, Surulere, Lagos",
+    location: "1, Alawode Street, Kilo, Surulere, Lagos",
     focus: "High-Volume Cut-and-Sew, Knitwear, Streetwear & Structured Tailoring Lines",
     machines: "48 Industrial Sewing & Cutting Stations",
     monthlyCapacity: "18,000+ Units / Month",
@@ -252,7 +252,7 @@ export const facilityHighlights: FacilityHighlight[] = [
   {
     code: "Division 02: Pattern & sample studio",
     name: "CAD Pattern, Grading & Sample Atelier",
-    location: "1 Alawode Street, Surulere, Lagos",
+    location: "1, Alawode Street, Kilo, Surulere, Lagos",
     focus: "CAD Pattern Drafting, First Fit Samples, Luxury Resortwear & Client Fittings",
     machines: "16 Precision Sample & Draping Stations",
     monthlyCapacity: "3,500+ Sample & Capsule Units / Month",
@@ -262,7 +262,7 @@ export const facilityHighlights: FacilityHighlight[] = [
   {
     code: "Division 03: AQL 2.5 QC & finishing bay",
     name: "Quality Assurance & Export Finishing Bay",
-    location: "1 Alawode Street, Surulere, Lagos",
+    location: "1, Alawode Street, Kilo, Surulere, Lagos",
     focus: "36-Point AQL 2.5 Inspection, Vacuum Steam Pressing, Private-Label Tagging & Dispatch",
     machines: "28 Heavy-Duty & Steam Finishing Stations",
     monthlyCapacity: "14,000+ Export-Ready Units / Month",

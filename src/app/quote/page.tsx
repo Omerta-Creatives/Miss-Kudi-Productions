@@ -110,8 +110,18 @@ export default function Quote() {
           <div className="quote-detail">
             <span className="detail-mark mono">02</span>
             <div>
-              <strong>Surulere, Lagos &amp; International Dispatch</strong>
-              <span>1 Alawode Street, Surulere, Lagos, Nigeria</span>
+              <strong>Kilo, Surulere &amp; International Dispatch</strong>
+              <span>1, Alawode Street, Kilo, Surulere, Lagos, Nigeria</span>
+            </div>
+          </div>
+          <div className="quote-detail">
+            <span className="detail-mark mono">03</span>
+            <div>
+              <strong>Direct Production Desk</strong>
+              <span>
+                <a href="tel:+2348183477399">08183477399</a> ·{" "}
+                <a href="mailto:misskudy@gmail.com">misskudy@gmail.com</a>
+              </span>
             </div>
           </div>
 

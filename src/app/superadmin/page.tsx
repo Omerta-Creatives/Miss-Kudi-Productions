@@ -686,7 +686,7 @@ export default function SuperadminHqPage() {
       title: "Executive Summary",
       subtitle:
         branches.length === 1
-          ? `Surulere production hub at 1 Alawode Street across ${artisans.length} authorized accounts`
+          ? `Surulere production hub at 1, Alawode Street, Kilo across ${artisans.length} authorized accounts`
           : `Consolidated operations across ${branches.length} facilities and ${artisans.length} authorized accounts`,
     },
     accounts: {
@@ -695,7 +695,7 @@ export default function SuperadminHqPage() {
     },
     facilities: {
       title: branches.length === 1 ? "Surulere Facility" : "Production Facilities",
-      subtitle: `1 Alawode Street, Surulere, Lagos: machine capacity, fabric stock, and plant profitability`,
+      subtitle: `1, Alawode Street, Kilo, Surulere, Lagos: machine capacity, fabric stock, and plant profitability`,
     },
     invoicing: {
       title: "Invoicing & Receipts",
@@ -900,7 +900,7 @@ export default function SuperadminHqPage() {
                         : "Production Facilities"}
                     </h3>
                     <p>
-                      1 Alawode Street, Surulere, Lagos: open floor console or
+                      1, Alawode Street, Kilo, Surulere, Lagos: open floor console or
                       adjust machine and stock capacity.
                     </p>
                   </div>
@@ -1672,7 +1672,7 @@ export default function SuperadminHqPage() {
                 autoCorrect="off"
                 autoCapitalize="off"
                 spellCheck={false}
-                placeholder="admin@misskudi.com"
+                placeholder="misskudy@gmail.com"
                 value={newStaff.email}
                 onChange={(e) =>
                   setNewStaff((p) => ({ ...p, email: e.target.value }))

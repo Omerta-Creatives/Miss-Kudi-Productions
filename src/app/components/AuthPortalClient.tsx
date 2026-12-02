@@ -555,7 +555,7 @@ export default function AuthPortalClient({
       setPassword("");
       setMode("signin");
       setSubmitting(false);
-      setStatusMessage("Signed out of Miss Kudi Operations.");
+      setStatusMessage("Signed out of Miss Kuddy Operations.");
       router.refresh();
     }
   };
@@ -683,7 +683,7 @@ export default function AuthPortalClient({
                 <motion.div key="signin-view" {...panelMotion}>
                   <div className="auth-desk-header">
                     <h1 id="auth-desk-heading">Sign in</h1>
-                    <p>Enter your Miss Kudi work credentials to continue.</p>
+                    <p>Enter your Miss Kuddy work credentials to continue.</p>
                   </div>
 
                   <form
@@ -710,7 +710,7 @@ export default function AuthPortalClient({
                         autoCapitalize="none"
                         autoCorrect="off"
                         enterKeyHint="next"
-                        placeholder="name@misskudi.com"
+                        placeholder="misskudy@gmail.com"
                         aria-describedby="signin-email-error"
                         required
                       />
@@ -860,7 +860,7 @@ export default function AuthPortalClient({
                         autoCapitalize="none"
                         autoCorrect="off"
                         enterKeyHint="done"
-                        placeholder="name@misskudi.com"
+                        placeholder="misskudy@gmail.com"
                         aria-describedby="reset-email-error"
                         required
                       />

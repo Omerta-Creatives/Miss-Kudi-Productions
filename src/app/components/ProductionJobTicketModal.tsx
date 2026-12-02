@@ -116,17 +116,17 @@ export function ProductionJobTicketModal({
     >
       <div className="job-ticket-sheet" id="printable-job-ticket">
         <div className="job-ticket-top">
-          <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
             <img
               src="/images/mk-logo-transparent.png"
-              alt="Miss Kudi Productions"
-              width={58}
-              height={58}
+              alt="Miss Kuddy Global Resources Enterprises Ltd"
+              width={156}
+              height={48}
               className="wordmark-logo-img"
-              style={{ width: 58, height: 58 }}
+              style={{ height: 48, width: "auto" }}
             />
             <div className="wordmark-sub">
-              B2B garment manufacturing, 1 Alawode Street, Surulere, Lagos
+              1, Alawode Street, Kilo, Surulere, Lagos · 08183477399 · misskudy@gmail.com
             </div>
           </div>
           <div style={{ textAlign: "right" }}>

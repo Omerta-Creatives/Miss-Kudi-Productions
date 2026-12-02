@@ -144,11 +144,10 @@
 }
 
 .wordmark-logo-img {
-  width: 40px;
-  height: 40px;
-  border-radius: var(--radius-control);
-  object-fit: cover;
-  border: var(--rule-hair) solid var(--color-rule);
+  width: auto;
+  height: 44px;
+  max-width: 168px;
+  object-fit: contain;
   flex-shrink: 0;
 }
 
@@ -3619,11 +3618,10 @@
 }
 
 .footer-logo-img {
-  width: 56px;
-  height: 56px;
-  border-radius: var(--radius-control);
-  object-fit: cover;
-  border: var(--rule-hair) solid var(--color-console-rule);
+  width: auto;
+  height: 54px;
+  max-width: 196px;
+  object-fit: contain;
 }
 
 .footer-tagline {

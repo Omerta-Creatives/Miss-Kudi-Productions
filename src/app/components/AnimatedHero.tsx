@@ -30,12 +30,12 @@ const JOURNEY_SLIDES: JourneySlide[] = [
     titleAccent: "Production at scale.",
     description:
       "Your collection starts at our timber drafting tables in Surulere. We audit your tech packs, reference garments, target GSM weights, and XS to XXL size ratios to issue an instant Job Code and Bill of Materials.",
-    facility: "1 Alawode St, Surulere Atelier",
+    facility: "1, Alawode St, Kilo, Surulere",
     leadRole: "Merchandising & Production Desk",
     telemetryMetric: "Day 1 to 2, Instant Job Ticket",
     deliverableBadge: "MOQ 50 to 5,000+ pcs",
     image: "/images/hero-lagos-atelier.jpg",
-    alt: "Master tailors and pattern designers working at timber drafting tables inside the Miss Kudi Productions garment atelier in Surulere, Lagos",
+    alt: "Master tailors and pattern designers working at timber drafting tables inside the Miss Kuddy Global Resources Enterprises Ltd garment atelier in Surulere, Lagos",
     ctaLabel: "Instant Quote",
     ctaHref: "/quote",
   },
@@ -267,7 +267,7 @@ export default function AnimatedHero() {
     <section
       className="hero-fs-stage"
       data-js="ready"
-      aria-label="Miss Kudi Productions Production Journey"
+      aria-label="Miss Kuddy Global Resources Enterprises Ltd Production Journey"
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
       onKeyDown={handleKeyDown}

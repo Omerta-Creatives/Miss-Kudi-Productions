@@ -5,7 +5,7 @@ const PUBLIC_CRAFT_LEADS = [
   {
     role: "Production & Client Strategy",
     name: "Kudi Lasisi",
-    facility: "Surulere Manufacturing Hub, 1 Alawode St",
+    facility: "1, Alawode Street, Kilo, Surulere",
     focus:
       "End-to-end floor capacity planning, private-label collection scheduling and international brand partnerships.",
     metric: "99.6% On-Time Dispatch",
@@ -60,7 +60,7 @@ export default function About() {
       <section className="marketing-stage-hero">
         <img
           src="/images/hero-lagos-atelier.jpg"
-          alt="Miss Kudi Productions flagship Lagos garment atelier with pattern tables and master tailors"
+          alt="Miss Kuddy Global Resources Enterprises Ltd flagship Lagos garment atelier with pattern tables and master tailors"
           width={1920}
           height={1080}
           fetchPriority="high"
@@ -79,15 +79,16 @@ export default function About() {
               </h1>
 
               <p className="hero-fs-description">
-                Fashion patternmaking and industrial garment manufacturing under one roof in Surulere, Lagos.
+                Fashion patternmaking and industrial garment manufacturing under one roof at 1,
+                Alawode Street, Kilo, Surulere, Lagos.
               </p>
 
               <div className="hero-fs-badges" style={{ marginBottom: 20 }}>
                 <span className="hero-fs-chip-primary mono">
-                  About Miss Kudi Productions
+                  Miss Kuddy Global Resources Enterprises Ltd
                 </span>
                 <span className="hero-fs-chip-outline mono">
-                  Est. 2018, Surulere, Lagos
+                  1, Alawode Street, Kilo, Surulere
                 </span>
               </div>
 
@@ -104,13 +105,13 @@ export default function About() {
             <div className="marketing-stage-card">
               <div className="marketing-stage-card-head mono">
                 <span>Surulere facility output</span>
-                <span>1 Alawode St</span>
+                <span>Kilo, Surulere</span>
               </div>
               <div className="marketing-stage-metrics">
                 <div>
                   <span className="mono">Monthly capacity</span>
                   <strong className="mono">35,500+ Pcs</strong>
-                  <small>1 Alawode Street, Surulere</small>
+                  <small>1, Alawode Street, Kilo, Surulere</small>
                 </div>
                 <div>
                   <span className="mono">Industrial machines</span>
@@ -219,12 +220,13 @@ export default function About() {
             <h2>
               Three specialized divisions at
               <br />
-              1 Alawode Street, Surulere.
+              1, Alawode Street, Kilo, Surulere.
             </h2>
           </div>
           <p>
-            35,500+ units monthly capacity under one roof in Surulere, Lagos, with dedicated power
-            redundancy and climate-controlled fabric stores.
+            35,500+ units monthly capacity under one roof in Kilo, Surulere, Lagos, with dedicated
+            power redundancy and climate-controlled fabric stores. Direct line: 08183477399 ·
+            misskudy@gmail.com.
           </p>
         </div>
 

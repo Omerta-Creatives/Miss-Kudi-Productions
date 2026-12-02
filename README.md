@@ -1,6 +1,6 @@
-# Miss Kudi Productions — Lagos Garment Manufacturing Atelier
+# Miss Kuddy Global Resources Enterprises Ltd — Lagos Garment Manufacturing Atelier
 
-B2B apparel manufacturing platform and production management suite for **Miss Kudi Productions** at **1 Alawode Street, Surulere, Lagos, Nigeria**:
+B2B apparel manufacturing platform and production management suite for **Miss Kuddy Global Resources Enterprises Ltd** at **1, Alawode Street, Kilo, Surulere, Lagos, Nigeria** (`08183477399` · `misskudy@gmail.com`):
 - **Division 01 — Surulere Cut-and-Sew Production Floor** (Bulk cut-and-sew, knitwear, streetwear, corporate uniforms, and structured tailoring lines)
 - **Division 02 — CAD Pattern, Grading & Sample Atelier** (Pattern drafting, first-fit sampling, resortwear, and XS to XXL grading)
 - **Division 03 — Quality Assurance & Export Finishing Bay** (36-point AQL 2.5 inspection, vacuum steam pressing, private-label tagging, and dispatch)

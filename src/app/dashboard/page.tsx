@@ -2772,7 +2772,7 @@ export default function RoleDashboardPage() {
                 autoCorrect="off"
                 autoCapitalize="off"
                 spellCheck={false}
-                placeholder="specialist@misskudi.com"
+                placeholder="misskudy@gmail.com"
                 value={newStaffForm.email}
                 onChange={(e) =>
                   setNewStaffForm((p) => ({ ...p, email: e.target.value }))

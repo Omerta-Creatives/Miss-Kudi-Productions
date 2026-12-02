@@ -1,17 +1,21 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none" role="img" aria-label="MK Productions Emblem">
-  <!-- Outer Botanical Olive Architectural Seal -->
-  <rect x="4" y="4" width="112" height="112" rx="18" fill="#1F291A" stroke="#C59B27" stroke-width="2.5"/>
-  <!-- Woven Stitch Inner Frame -->
-  <rect x="11" y="11" width="98" height="98" rx="13" stroke="#C59B27" stroke-width="1.2" stroke-dasharray="4 3" stroke-opacity="0.75"/>
-  <!-- Corner Tailor Calibration Marks -->
-  <circle cx="20" cy="20" r="2" fill="#C59B27"/>
-  <circle cx="100" cy="20" r="2" fill="#C59B27"/>
-  <circle cx="20" cy="100" r="2" fill="#C59B27"/>
-  <circle cx="100" cy="100" r="2" fill="#C59B27"/>
-  <!-- Interlocking Editorial "M" + "K" Monogram -->
-  <path d="M24 84V34H33.5L47.5 61.5L61.5 34H71V84H62V49.5L49.5 73.5H45.5L33 49.5V84H24Z" fill="#F8F5F0"/>
-  <path d="M71 34H80V57.5L96.5 34H106.5L88.5 58.5L107.5 84H97L82 63.5L80 66.2V84H71V34Z" fill="#C59B27"/>
-  <!-- Subtle Golden Needle & Thread Baseline -->
-  <line x1="24" y1="93" x2="96" y2="93" stroke="#C59B27" stroke-width="1.5" stroke-linecap="round"/>
-  <circle cx="60" cy="93" r="2.5" fill="#F8F5F0" stroke="#C59B27" stroke-width="1.2"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none" role="img" aria-label="Miss Kuddy Global Resources Enterprises Ltd">
+  <!-- Warm Ivory Letterhead Badge -->
+  <rect x="3" y="3" width="114" height="114" rx="22" fill="#FDFCF9" stroke="#1F221D" stroke-width="3"/>
+  <!-- Amber-Gold Letterhead Rule -->
+  <line x1="16" y1="88" x2="104" y2="88" stroke="#EA9818" stroke-width="5.5" stroke-linecap="round"/>
+  <!-- Bold Rounded 'M' -->
+  <path d="M18 80L23 36C23.5 32.5 27.5 31.5 29.5 35L38 54L46.5 35C48.5 31.5 52.5 32.5 53 36L58 80" stroke="#1F221D" stroke-width="9.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Diagonal Sewing Needle & Thread Motif from Letterhead -->
+  <path d="M35 101L66 22" stroke="#1F221D" stroke-width="5.5" stroke-linecap="round"/>
+  <ellipse cx="64.2" cy="26.5" rx="2" ry="4.5" transform="rotate(21 64.2 26.5)" fill="#FDFCF9"/>
+  <path d="M64 25C73 22 76 31 65 33C51 35 45 27 52 22C58 18 67 23 64 28" stroke="#1F221D" stroke-width="2" stroke-linecap="round" fill="none"/>
+  <!-- Center Dot -->
+  <circle cx="67" cy="61" r="4.5" fill="#1F221D"/>
+  <!-- Crimson Tailor's Scissors 'Y' from Letterhead -->
+  <path d="M77 35L91 58L105 32" stroke="#9A1808" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M91 58L85 70" stroke="#9A1808" stroke-width="5" stroke-linecap="round"/>
+  <path d="M91 58L94 72" stroke="#9A1808" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="81" cy="76" r="5.5" stroke="#9A1808" stroke-width="3.2" fill="none"/>
+  <circle cx="95" cy="79" r="5.5" stroke="#9A1808" stroke-width="3.2" fill="none"/>
+  <circle cx="91" cy="58" r="1.6" fill="#FDFCF9"/>
 </svg>

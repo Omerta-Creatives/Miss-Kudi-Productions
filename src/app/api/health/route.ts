@@ -17,7 +17,7 @@ export async function GET(request: NextRequest) {
   return attachRateLimitHeaders(
     NextResponse.json({
       status: "ok",
-      platform: "Miss Kudi Productions",
+      platform: "Miss Kuddy Global Resources Enterprises Ltd",
       ...status,
       timestamp: new Date().toISOString(),
     }),

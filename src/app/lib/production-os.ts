@@ -269,7 +269,7 @@ export const ACCESS_TIER_LABELS: Record<UserAccessTier, string> = {
 export const SURULERE_BRANCH_ID = "br-surulere";
 export const SURULERE_BRANCH_NAME = "Surulere Production Plant";
 export const SURULERE_BRANCH_LOCATION =
-  "1 Alawode Street, Surulere, Lagos, Nigeria";
+  "1, Alawode Street, Kilo, Surulere, Lagos, Nigeria";
 
 export const INITIAL_BRANCHES: FactoryBranch[] = [
   {
@@ -322,7 +322,7 @@ export const INITIAL_ARTISANS: ArtisanStaff[] = [
     branchId: SURULERE_BRANCH_ID,
     branchName: SURULERE_BRANCH_NAME,
     specialty: "Founder, Global Superadmin & Surulere Plant Governance",
-    station: "Executive HQ, 1 Alawode St, Surulere",
+    station: "Executive HQ, 1, Alawode St, Kilo, Surulere",
     activeRuns: 0,
     unitsCompletedMonth: 0,
     qcPassRate: 100,

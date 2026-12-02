@@ -45,18 +45,21 @@ export function InvoiceDocumentModal({
             <div className="invoice-brand-block">
               <img
                 src="/images/mk-logo-transparent.png"
-                alt="Miss Kudi Productions"
-                width={52}
-                height={52}
+                alt="Miss Kuddy Global Resources Enterprises Ltd"
+                width={156}
+                height={48}
                 className="wordmark-logo-img"
+                style={{ height: 48, width: "auto" }}
               />
               <div>
-                <h4 className="invoice-doc-brand">Miss Kudi Productions</h4>
+                <h4 className="invoice-doc-brand">
+                  Miss Kuddy Global Resources Enterprises Ltd
+                </h4>
                 <p className="ticket-sub">
-                  1 Alawode Street, Surulere, Lagos, Nigeria
+                  1, Alawode Street, Kilo, Surulere, Lagos, Nigeria
                 </p>
                 <p className="ticket-sub">
-                  B2B Garment Manufacturing &amp; Private-Label Atelier
+                  08183477399 · misskudy@gmail.com
                 </p>
               </div>
             </div>
@@ -135,7 +138,7 @@ export function InvoiceDocumentModal({
             <div className="ticket-box invoice-settlement-box">
               <span className="ticket-label">Settlement &amp; bank details</span>
               <div className="ticket-value">
-                Miss Kudi Productions Ltd (Corporate NGN)
+                Miss Kuddy Global Resources Enterprises Ltd (Corporate NGN)
               </div>
               <div className="ticket-sub">
                 Quote invoice reference <strong>{invoice.invoiceNumber}</strong>{" "}
@@ -253,15 +256,18 @@ export function ReceiptDocumentModal({
             <div className="invoice-brand-block">
               <img
                 src="/images/mk-logo-transparent.png"
-                alt="Miss Kudi Productions"
-                width={48}
-                height={48}
+                alt="Miss Kuddy Global Resources Enterprises Ltd"
+                width={150}
+                height={46}
                 className="wordmark-logo-img"
+                style={{ height: 46, width: "auto" }}
               />
               <div>
-                <h4 className="invoice-doc-brand">Miss Kudi Productions</h4>
+                <h4 className="invoice-doc-brand">
+                  Miss Kuddy Global Resources Enterprises Ltd
+                </h4>
                 <p className="ticket-sub">
-                  1 Alawode Street, Surulere, Lagos, Nigeria
+                  1, Alawode Street, Kilo, Surulere · 08183477399 · misskudy@gmail.com
                 </p>
                 <p className="ticket-sub">Official Payment Receipt</p>
               </div>

@@ -1914,7 +1914,7 @@ export default function FactoryWorkspacePage() {
                 autoCorrect="off"
                 autoCapitalize="off"
                 spellCheck={false}
-                placeholder="specialist@misskudi.com"
+                placeholder="misskudy@gmail.com"
                 value={newArtisan.email}
                 onChange={(e) =>
                   setNewArtisan((p) => ({ ...p, email: e.target.value }))
@@ -2447,11 +2447,16 @@ export default function FactoryWorkspacePage() {
         <div className="job-ticket-sheet">
           <div className="job-ticket-top">
             <div>
-              <div className="wordmark-main" style={{ fontSize: 18 }}>
-                Miss Kudi Productions
-              </div>
+              <img
+                src="/images/mk-logo-transparent.png"
+                alt="Miss Kuddy Global Resources Enterprises Ltd"
+                width={142}
+                height={44}
+                className="wordmark-logo-img"
+                style={{ height: 42, width: "auto", marginBottom: 4 }}
+              />
               <div className="wordmark-sub">
-                Daily production summary, Surulere, Lagos
+                Daily production summary · 1, Alawode Street, Kilo, Surulere, Lagos
               </div>
             </div>
             <div className="mono" style={{ fontSize: 12, textAlign: "right" }}>

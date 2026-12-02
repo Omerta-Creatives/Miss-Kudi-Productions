@@ -135,7 +135,7 @@ export function ConsoleSidebar({
               </label>
             ) : !isStaff ? (
               <div className="sidebar-station-caption">
-                Facility: <strong>1 Alawode St, Surulere</strong>
+                Facility: <strong>1, Alawode St, Kilo, Surulere</strong>
               </div>
             ) : (
               <div className="sidebar-station-caption">

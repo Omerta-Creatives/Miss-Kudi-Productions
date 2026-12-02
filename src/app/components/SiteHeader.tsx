@@ -187,13 +187,13 @@ export default function SiteHeader() {
           <Link
             href="/"
             className="wordmark"
-            aria-label="Miss Kudi Productions Home"
+            aria-label="Miss Kuddy Global Resources Enterprises Ltd Home"
           >
             <img
               src="/images/mk-logo-transparent.png"
-              alt="Miss Kudi Productions, Surulere, Lagos Atelier"
-              width={64}
-              height={64}
+              alt="Miss Kuddy Global Resources Enterprises Ltd"
+              width={156}
+              height={48}
               className="wordmark-logo-img"
             />
           </Link>
@@ -320,16 +320,16 @@ export default function SiteHeader() {
           <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
             <img
               src="/images/mk-logo-transparent.png"
-              alt="Miss Kudi Productions"
-              width={48}
-              height={48}
+              alt="Miss Kuddy Global Resources Enterprises Ltd"
+              width={130}
+              height={40}
               className="wordmark-logo-img"
-              style={{ width: 48, height: 48 }}
+              style={{ height: 38, width: "auto" }}
             />
             <div id={drawerTitleId} className="mkp-muted-text" style={{ fontSize: 12, fontWeight: 600 }}>
               {authenticated
                 ? ACCESS_TIER_LABELS[user.accessTier]
-                : "Surulere, Lagos Atelier"}
+                : "Kilo, Surulere Atelier"}
             </div>
           </div>
           <button

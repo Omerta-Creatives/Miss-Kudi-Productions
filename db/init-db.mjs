@@ -54,7 +54,7 @@ async function main() {
   await runQuery(
     `INSERT INTO factory_branches (id, name, location, specialization, machine_count, staff_count, fabric_meters_stock, net_revenue_ngn, operating_expenses_ngn, true_net_profit_ngn, status)
      VALUES
-       ('br-surulere', 'Surulere Production Plant', '1 Alawode Street, Surulere, Lagos, Nigeria', 'CAD Pattern Studio, Bulk Cut-and-Sew Lines & AQL 2.5 Export Finishing', 92, 2, 0, 0, 0, 0, 'ACTIVE')
+       ('br-surulere', 'Surulere Production Plant', '1, Alawode Street, Kilo, Surulere, Lagos, Nigeria', 'CAD Pattern Studio, Bulk Cut-and-Sew Lines & AQL 2.5 Export Finishing', 92, 2, 0, 0, 0, 0, 'ACTIVE')
      ON CONFLICT (id) DO UPDATE SET
        name = EXCLUDED.name,
        location = EXCLUDED.location,

@@ -34,7 +34,7 @@ export default function Home() {
               <div className="taste-ledger-cell">
                 <span className="ticket-label">Monthly capacity</span>
                 <strong className="mono">35,500+ Pcs</strong>
-                <small>1 Alawode St, Surulere hub</small>
+                <small>1, Alawode St, Kilo, Surulere</small>
               </div>
               <div className="taste-ledger-cell">
                 <span className="ticket-label">Quality benchmark</span>
@@ -51,9 +51,10 @@ export default function Home() {
 
           <div className="intro-body">
             <p>
-              Miss Kudi Productions is an industrial garment manufacturing partner at 1 Alawode
-              Street, Surulere, Lagos, Nigeria, built for emerging and established fashion labels
-              that demand consistent stitching, accurate grading, and predictable delivery windows.
+              Miss Kuddy Global Resources Enterprises Ltd is an industrial garment manufacturing
+              partner at 1, Alawode Street, Kilo, Surulere, Lagos, Nigeria, built for emerging and
+              established fashion labels that demand consistent stitching, accurate grading, and
+              predictable delivery windows.
             </p>
             <p>
               Every production order is assigned a dedicated{" "}
@@ -245,7 +246,7 @@ export default function Home() {
           </div>
           <p>
             Integrated pattern development, bulk cut-and-sew lines and AQL 2.5 export finishing at
-            1 Alawode Street, Surulere, Lagos.
+            1, Alawode Street, Kilo, Surulere, Lagos.
           </p>
         </div>
 

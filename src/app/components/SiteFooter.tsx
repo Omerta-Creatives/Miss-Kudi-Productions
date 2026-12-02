@@ -30,13 +30,13 @@ export default function SiteFooter() {
           <Link
             href="/"
             className="wordmark wordmark-footer"
-            aria-label="Miss Kudi Productions Home"
+            aria-label="Miss Kuddy Global Resources Enterprises Ltd Home"
           >
             <img
               src="/images/mk-logo-light.png"
-              alt="Miss Kudi Productions, Surulere, Lagos Atelier"
-              width={64}
-              height={64}
+              alt="Miss Kuddy Global Resources Enterprises Ltd"
+              width={182}
+              height={56}
               className="footer-logo-img"
             />
           </Link>
@@ -46,7 +46,12 @@ export default function SiteFooter() {
             Production at scale in Surulere, Lagos.
           </p>
           <p className="footer-address">
-            1 Alawode Street, Surulere, Lagos, Nigeria
+            1, Alawode Street, Kilo, Surulere, Lagos, Nigeria
+          </p>
+          <p className="footer-address">
+            <a href="tel:+2348183477399">08183477399</a>
+            {" · "}
+            <a href="mailto:misskudy@gmail.com">misskudy@gmail.com</a>
           </p>
         </div>
 
@@ -100,9 +105,8 @@ export default function SiteFooter() {
       </div>
 
       <div className="footer-bottom">
-        <span>© {new Date().getFullYear()} Miss Kudi Productions</span>
-        <span>1 Alawode Street, Surulere, Lagos, Nigeria</span>
-        <span>B2B garment manufacturing &amp; private-label production</span>
+        <span>© {new Date().getFullYear()} Miss Kuddy Global Resources Enterprises Ltd</span>
+        <span>1, Alawode Street, Kilo, Surulere · 08183477399 · misskudy@gmail.com</span>
       </div>
     </footer>
   );

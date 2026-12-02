@@ -3,12 +3,13 @@ import SiteHeader from "./components/SiteHeader";
 import SiteFooter from "./components/SiteFooter";
 
 export const metadata = {
-  title: "Miss Kudi Productions, B2B Garment Manufacturing in Surulere, Lagos",
+  title:
+    "Miss Kuddy Global Resources Enterprises Ltd · Garment Manufacturing in Surulere, Lagos",
   description:
-    "Surulere, Lagos B2B garment manufacturing partner for fashion brands at 1 Alawode Street, Surulere. Bulk cut-and-sew, private-label production, CAD pattern grading, and AQL 2.5 quality control.",
+    "Miss Kuddy Global Resources Enterprises Ltd — B2B garment manufacturing partner at 1, Alawode Street, Kilo, Surulere, Lagos (08183477399 · misskudy@gmail.com). Bulk cut-and-sew, private-label production, CAD pattern grading, and AQL 2.5 quality control.",
   icons: {
     icon: "/images/mk-logo.svg",
-    apple: "/images/mk-logo-transparent.png",
+    apple: "/images/mk-apple-icon.png",
   },
 };
 
