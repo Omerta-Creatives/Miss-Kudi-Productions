@@ -4,6 +4,7 @@ import React, { useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { authClient } from "@/lib/auth-client";
 import {
   ACCESS_TIER_LABELS,
   ArtisanStaff,
@@ -545,7 +546,10 @@ export default function AuthPortalClient({
   const handleSignOut = async () => {
     setSubmitting(true);
     try {
-      await fetch("/api/auth/logout", { method: "POST" });
+      await Promise.allSettled([
+        authClient.signOut(),
+        fetch("/api/auth/logout", { method: "POST" }),
+      ]);
     } catch {
       // Clear local session regardless
     } finally {

@@ -4,6 +4,7 @@ import {
   createSessionToken,
   ensureAuthSchema,
   guardSameOriginMutation,
+  issueBetterAuthSessionCookies,
   LOCKOUT_DURATION_MINUTES,
   MAX_FAILED_LOGIN_ATTEMPTS,
   verifyPasswordHash,
@@ -278,7 +279,7 @@ export async function POST(request: NextRequest) {
           matchedUser.name,
           matchedUser.accessTier.toUpperCase(),
           matchedUser.email,
-          `Signed in to Miss Kudi Productions (${
+          `Signed in to Miss Kuddy Global Resources Enterprises Ltd (${
             rememberMe ? "30-day workstation session" : "8-hour floor shift"
           }).`,
         ]
@@ -287,6 +288,7 @@ export async function POST(request: NextRequest) {
 
     const response = NextResponse.json({
       ok: true,
+      authProvider: "better-auth",
       user: matchedUser,
       session: {
         sessionId: payload.sid,
@@ -295,6 +297,13 @@ export async function POST(request: NextRequest) {
         issuedAt: new Date(payload.iat * 1000).toISOString(),
       },
     });
+    await issueBetterAuthSessionCookies(
+      request,
+      response,
+      matchedUser,
+      password,
+      rememberMe
+    );
     attachSessionCookie(response, request, token, rememberMe);
     return attachRateLimitHeaders(response, accountCheck.result);
   } catch (err: any) {

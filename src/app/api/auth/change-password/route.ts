@@ -1,13 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import {
   ensureAuthSchema,
-  extractSessionTokenFromRequest,
   guardSameOriginMutation,
   hashPassword,
+  resolveRequestSession,
   validatePasswordStrength,
   verifyPasswordHash,
   verifySeededDefaultPassword,
-  verifySessionToken,
 } from "../../../lib/auth-server";
 import {
   executeSqlQuery,
@@ -29,8 +28,7 @@ export async function POST(request: NextRequest) {
   );
   if (rateCheck.blocked) return rateCheck.blocked;
 
-  const rawToken = extractSessionTokenFromRequest(request);
-  const actorSession = await verifySessionToken(rawToken);
+  const actorSession = await resolveRequestSession(request);
   if (!actorSession) {
     return attachRateLimitHeaders(
       NextResponse.json(

@@ -18,6 +18,7 @@ import {
 } from "../lib/production-os";
 import { UiIcon } from "./UiIcon";
 import { OfflineSyncPushBar } from "./OfflineSyncPushBar";
+import { authClient } from "@/lib/auth-client";
 
 export default function SiteHeader() {
   const pathname = usePathname();
@@ -131,7 +132,10 @@ export default function SiteHeader() {
     if (signingOut) return;
     setSigningOut(true);
     try {
-      await fetch("/api/auth/logout", { method: "POST" });
+      await Promise.allSettled([
+        authClient.signOut(),
+        fetch("/api/auth/logout", { method: "POST" }),
+      ]);
     } catch {
       // Clear local session state even if offline
     } finally {

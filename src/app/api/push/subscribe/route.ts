@@ -1,8 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import {
-  extractSessionTokenFromRequest,
-  verifySessionToken,
-} from "../../../lib/auth-server";
+import { resolveRequestSession } from "../../../lib/auth-server";
 import {
   attachRateLimitHeaders,
   enforceRequestRateLimit,
@@ -22,9 +19,7 @@ export async function GET(request: NextRequest) {
   );
   if (blocked) return blocked;
 
-  const session = await verifySessionToken(
-    extractSessionTokenFromRequest(request)
-  );
+  const session = await resolveRequestSession(request);
   if (!session) {
     return attachRateLimitHeaders(
       NextResponse.json(
@@ -59,9 +54,7 @@ export async function POST(request: NextRequest) {
   );
   if (blocked) return blocked;
 
-  const session = await verifySessionToken(
-    extractSessionTokenFromRequest(request)
-  );
+  const session = await resolveRequestSession(request);
   if (!session) {
     return attachRateLimitHeaders(
       NextResponse.json(
@@ -120,9 +113,7 @@ export async function DELETE(request: NextRequest) {
   );
   if (blocked) return blocked;
 
-  const session = await verifySessionToken(
-    extractSessionTokenFromRequest(request)
-  );
+  const session = await resolveRequestSession(request);
   if (!session) {
     return attachRateLimitHeaders(
       NextResponse.json(

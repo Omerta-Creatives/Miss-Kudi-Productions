@@ -65,7 +65,8 @@ Create `.env.local` in the project root if connecting to PostgreSQL:
 
 ```bash
 DATABASE_URL="postgresql://<user>:<password>@<postgres-host>/<dbname>?sslmode=require"
-AUTH_SESSION_SECRET="<32+-byte-random-hex-secret>"
+BETTER_AUTH_SECRET="<32+-byte-random-base64-or-hex-secret>"
+BETTER_AUTH_URL="http://localhost:3000"
 ```
 
 ### 3. Initialize Database Schema (When `DATABASE_URL` Is Set)

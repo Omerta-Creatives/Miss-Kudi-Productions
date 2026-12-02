@@ -112,6 +112,7 @@ export interface FabricInventoryItem {
   costPerUnitNgn: number;
   supplierName: string;
   batchLot: string;
+  updatedAt?: string;
 }
 
 export interface SupplierPurchaseOrder {

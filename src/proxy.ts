@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { getSessionCookie } from "better-auth/cookies";
 import {
   extractSessionTokenFromRequest,
   verifySessionToken,
@@ -49,11 +50,13 @@ export async function proxy(request: NextRequest) {
     (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
   );
 
+  // Cookie-only check in proxy per Better Auth Next.js 16 guidance (no DB query in proxy)
+  const betterAuthCookie = getSessionCookie(request);
   const rawToken = extractSessionTokenFromRequest(request);
   const session = await verifySessionToken(rawToken);
 
   if (isProtected) {
-    if (!session) {
+    if (!betterAuthCookie && !session) {
       const loginUrl = new URL("/login", request.url);
       loginUrl.searchParams.set("redirect", `${pathname}${search}`);
       loginUrl.searchParams.set("reason", "auth_required");
@@ -63,6 +66,7 @@ export async function proxy(request: NextRequest) {
     // Strict RBAC tier gate: only superadmin can enter /superadmin
     if (
       (pathname === "/superadmin" || pathname.startsWith("/superadmin/")) &&
+      session &&
       session.accessTier !== "superadmin"
     ) {
       const dashUrl = new URL("/dashboard", request.url);
@@ -71,9 +75,11 @@ export async function proxy(request: NextRequest) {
     }
 
     const requestHeaders = new Headers(request.headers);
-    requestHeaders.set("x-mkp-user-email", session.email);
-    requestHeaders.set("x-mkp-access-tier", session.accessTier);
-    requestHeaders.set("x-mkp-remember", session.rememberMe ? "1" : "0");
+    if (session) {
+      requestHeaders.set("x-mkp-user-email", session.email);
+      requestHeaders.set("x-mkp-access-tier", session.accessTier);
+      requestHeaders.set("x-mkp-remember", session.rememberMe ? "1" : "0");
+    }
 
     const response = NextResponse.next({
       request: { headers: requestHeaders },

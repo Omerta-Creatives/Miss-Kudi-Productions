@@ -2,9 +2,9 @@ import { NextRequest, NextResponse } from "next/server";
 import {
   clearSessionCookies,
   ensureAuthSchema,
-  extractSessionTokenFromRequest,
   guardSameOriginMutation,
-  verifySessionToken,
+  resolveRequestSession,
+  revokeBetterAuthSession,
 } from "../../../lib/auth-server";
 import {
   executeSqlQuery,
@@ -26,8 +26,7 @@ export async function POST(request: NextRequest) {
   );
   if (rateCheck.blocked) return rateCheck.blocked;
 
-  const rawToken = extractSessionTokenFromRequest(request);
-  const session = await verifySessionToken(rawToken);
+  const session = await resolveRequestSession(request);
 
   if (session && getDatabaseConnectionString()) {
     try {
@@ -54,6 +53,7 @@ export async function POST(request: NextRequest) {
   }
 
   const response = NextResponse.json({ ok: true, signedOut: true });
+  await revokeBetterAuthSession(request, response);
   clearSessionCookies(response, request);
   response.headers.set("Clear-Site-Data", '"cookies"');
   return attachRateLimitHeaders(response, rateCheck.result);

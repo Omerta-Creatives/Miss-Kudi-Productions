@@ -43,6 +43,7 @@ const SEEDED_DEFAULT_PASSWORDS: Record<string, string> = {
 
 function getAuthSecret(): string {
   const candidates = [
+    process.env.BETTER_AUTH_SECRET?.trim(),
     process.env.AUTH_SECRET?.trim(),
     process.env.AUTH_SESSION_SECRET?.trim(),
     process.env.DATABASE_URL?.trim(),
@@ -391,6 +392,143 @@ export function extractSessionTokenFromRequest(
   return null;
 }
 
+export async function resolveRequestSession(
+  request: Request | NextRequest
+): Promise<SessionTokenPayload | null> {
+  const cookieHeader = request.headers.get("cookie") || "";
+
+  // 1. Verify Better Auth session first when a Better Auth cookie is present
+  if (cookieHeader.includes("better-auth.")) {
+    try {
+      const { auth, ensureBetterAuthTables } = await import("@/lib/auth");
+      await ensureBetterAuthTables();
+      const baSession = await auth.api.getSession({
+        headers: request.headers,
+      });
+      if (baSession?.session && baSession?.user) {
+        const u = baSession.user as Record<string, any>;
+        const s = baSession.session as Record<string, any>;
+        const seed = INITIAL_ARTISANS.find(
+          (a) => a.email.toLowerCase() === String(u.email || "").toLowerCase()
+        );
+        const expMs = s.expiresAt
+          ? new Date(s.expiresAt).getTime()
+          : Date.now() + SHIFT_SESSION_MAX_AGE_SECONDS * 1000;
+        const iatMs = s.createdAt
+          ? new Date(s.createdAt).getTime()
+          : Date.now();
+
+        return {
+          sid: String(s.id),
+          sub: String(u.id || seed?.id || `usr-${Date.now()}`),
+          email: String(u.email).toLowerCase(),
+          name: String(u.name || seed?.name || "Surulere Staff"),
+          accessTier:
+            (u.accessTier as UserAccessTier) || seed?.accessTier || "staff",
+          role: (u.artisanRole as ArtisanRole) || seed?.role || "tailor",
+          branchId: String(
+            u.branchId || seed?.branchId || INITIAL_BRANCHES[0].id
+          ),
+          branchName: String(
+            u.branchName || seed?.branchName || INITIAL_BRANCHES[0].name
+          ),
+          station: String(
+            u.station || seed?.station || "Main Factory Floor, Surulere"
+          ),
+          specialty: sanitizeSpecialtyText(
+            String(u.specialty || seed?.specialty || "Garment Operations")
+          ),
+          rememberMe: expMs - iatMs > 24 * 60 * 60 * 1000,
+          iat: Math.floor(iatMs / 1000),
+          exp: Math.floor(expMs / 1000),
+        };
+      }
+    } catch {
+      // Fall through to signed RBAC session token check
+    }
+  }
+
+  // 2. Fallback signed RBAC session token (supports offline & local-hybrid mode)
+  const token = extractSessionTokenFromRequest(request);
+  return verifySessionToken(token);
+}
+
+export async function issueBetterAuthSessionCookies(
+  request: Request | NextRequest,
+  response: NextResponse,
+  user: ArtisanStaff,
+  plainPassword: string,
+  rememberMe: boolean
+): Promise<void> {
+  try {
+    const { auth, ensureBetterAuthTables } = await import("@/lib/auth");
+    await ensureBetterAuthTables();
+
+    let baResponse = await auth.api
+      .signInEmail({
+        body: {
+          email: user.email.toLowerCase(),
+          password: plainPassword,
+          rememberMe,
+        },
+        headers: request.headers,
+        asResponse: true,
+      })
+      .catch(() => null);
+
+    if (!baResponse || !baResponse.ok) {
+      baResponse = await auth.api
+        .signUpEmail({
+          body: {
+            email: user.email.toLowerCase(),
+            password: plainPassword,
+            name: user.name,
+            accessTier: user.accessTier,
+            artisanRole: user.role,
+            branchId: user.branchId,
+            branchName: user.branchName,
+            station: user.station,
+            specialty: user.specialty,
+          },
+          headers: request.headers,
+          asResponse: true,
+        })
+        .catch(() => null);
+    }
+
+    if (baResponse && typeof baResponse.headers.getSetCookie === "function") {
+      for (const cookieStr of baResponse.headers.getSetCookie()) {
+        response.headers.append("set-cookie", cookieStr);
+      }
+    }
+  } catch {
+    // Non-blocking in offline/local-hybrid mode without Postgres
+  }
+}
+
+export async function revokeBetterAuthSession(
+  request: Request | NextRequest,
+  response: NextResponse
+): Promise<void> {
+  try {
+    const { auth } = await import("@/lib/auth");
+    const baRes = await auth.api
+      .signOut({
+        headers: request.headers,
+        asResponse: true,
+      })
+      .catch(() => null);
+
+    if (baRes && typeof baRes.headers.getSetCookie === "function") {
+      for (const cookieStr of baRes.headers.getSetCookie()) {
+        response.headers.append("set-cookie", cookieStr);
+      }
+    }
+  } catch {
+    // Ignore when offline
+  }
+}
+
 export async function requireAuthenticatedSession(
   request: Request | NextRequest,
   allowedTiers?: UserAccessTier[]
@@ -398,8 +536,7 @@ export async function requireAuthenticatedSession(
   | { session: SessionTokenPayload; denied: null }
   | { session: null; denied: NextResponse }
 > {
-  const token = extractSessionTokenFromRequest(request);
-  const session = await verifySessionToken(token);
+  const session = await resolveRequestSession(request);
   if (!session) {
     return {
       session: null,

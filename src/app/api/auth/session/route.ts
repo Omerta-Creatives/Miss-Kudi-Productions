@@ -1,9 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import {
   ensureAuthSchema,
-  extractSessionTokenFromRequest,
   payloadToArtisan,
-  verifySessionToken,
+  resolveRequestSession,
 } from "../../../lib/auth-server";
 import {
   executeSqlQuery,
@@ -22,8 +21,7 @@ export async function GET(request: NextRequest) {
   );
   if (blocked) return blocked;
 
-  const rawToken = extractSessionTokenFromRequest(request);
-  const payload = await verifySessionToken(rawToken);
+  const payload = await resolveRequestSession(request);
 
   if (!payload) {
     return attachRateLimitHeaders(

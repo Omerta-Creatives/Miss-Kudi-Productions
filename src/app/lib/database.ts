@@ -15,7 +15,7 @@ import {
 export interface PlatformStatus {
   databaseConnected: boolean;
   databaseMode: "postgresql" | "local_hybrid";
-  authMode: "hmac_session";
+  authMode: "better_auth";
 }
 
 function isPlaceholder(val: string): boolean {
@@ -46,7 +46,7 @@ export function getPlatformStatus(): PlatformStatus {
   return {
     databaseConnected: Boolean(conn),
     databaseMode: conn ? "postgresql" : "local_hybrid",
-    authMode: "hmac_session",
+    authMode: "better_auth",
   };
 }
 

@@ -5,6 +5,7 @@ import {
   ensureAuthSchema,
   guardSameOriginMutation,
   hashPassword,
+  issueBetterAuthSessionCookies,
   validatePasswordStrength,
   verifyResetOtpChallenge,
 } from "../../../lib/auth-server";
@@ -239,6 +240,13 @@ export async function POST(request: NextRequest) {
           issuedAt: new Date(payload.iat * 1000).toISOString(),
         },
       });
+      await issueBetterAuthSessionCookies(
+        request,
+        response,
+        matchedUser,
+        newPassword,
+        rememberMe
+      );
       attachSessionCookie(response, request, token, rememberMe);
       return attachRateLimitHeaders(response, accountCheck.result);
     }
