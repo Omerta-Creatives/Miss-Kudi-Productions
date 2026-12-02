@@ -79,10 +79,14 @@ export default function ProductionTrackerPage() {
       window.addEventListener("mkp:session-change", syncState);
       window.addEventListener("mkp:branch-change", syncState);
       window.addEventListener("mkp:billing-change", syncState);
+      window.addEventListener("mkp:idb-hydrated", syncState);
+      window.addEventListener("mkp:data-change", syncState);
       return () => {
         window.removeEventListener("mkp:session-change", syncState);
         window.removeEventListener("mkp:branch-change", syncState);
         window.removeEventListener("mkp:billing-change", syncState);
+        window.removeEventListener("mkp:idb-hydrated", syncState);
+        window.removeEventListener("mkp:data-change", syncState);
       };
     }
   }, []);

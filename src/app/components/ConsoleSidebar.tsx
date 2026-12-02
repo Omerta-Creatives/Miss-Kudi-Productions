@@ -270,6 +270,21 @@ export function ConsoleSidebar({
 
         <div className="sidebar-footer-card">
           <div className="sidebar-section-label">Session</div>
+          <button
+            type="button"
+            className="sidebar-quick-btn"
+            onClick={() => {
+              onCloseMobile();
+              window.dispatchEvent(
+                new CustomEvent("mkp:open-sync-center", {
+                  detail: { tab: "alerts" },
+                })
+              );
+            }}
+          >
+            <span>Push &amp; Offline Sync</span>
+            <UiIcon name="bell" size={14} />
+          </button>
           <Link
             className="sidebar-quick-btn"
             href="/"

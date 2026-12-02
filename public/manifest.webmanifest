@@ -1,0 +1,24 @@
+{
+  "name": "Miss Kuddy Global Resources Enterprises Ltd",
+  "short_name": "Miss Kuddy",
+  "description": "Offline-first garment production console for Staff and Admins at 1, Alawode Street, Kilo, Surulere, Lagos.",
+  "start_url": "/dashboard",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f8f5f0",
+  "theme_color": "#3d4f22",
+  "icons": [
+    {
+      "src": "/images/mk-apple-icon.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/images/mk-logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

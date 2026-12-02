@@ -128,9 +128,13 @@ export default function SuperadminHqPage() {
       .catch(() => {});
     window.addEventListener("mkp:session-change", refreshData);
     window.addEventListener("mkp:billing-change", refreshData);
+    window.addEventListener("mkp:idb-hydrated", refreshData);
+    window.addEventListener("mkp:data-change", refreshData);
     return () => {
       window.removeEventListener("mkp:session-change", refreshData);
       window.removeEventListener("mkp:billing-change", refreshData);
+      window.removeEventListener("mkp:idb-hydrated", refreshData);
+      window.removeEventListener("mkp:data-change", refreshData);
     };
   }, []);
 

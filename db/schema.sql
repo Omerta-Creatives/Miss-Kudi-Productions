@@ -141,3 +141,49 @@ CREATE TABLE IF NOT EXISTS audit_logs (
   summary TEXT NOT NULL,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+CREATE TABLE IF NOT EXISTS push_subscriptions (
+  id TEXT PRIMARY KEY,
+  endpoint TEXT UNIQUE NOT NULL,
+  p256dh TEXT NOT NULL,
+  auth TEXT NOT NULL,
+  user_email TEXT NOT NULL,
+  user_name TEXT NOT NULL,
+  access_tier TEXT NOT NULL DEFAULT 'staff',
+  artisan_role TEXT NOT NULL DEFAULT 'tailor',
+  user_agent TEXT NOT NULL DEFAULT '',
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS staff_notifications (
+  id TEXT PRIMARY KEY,
+  title TEXT NOT NULL,
+  body TEXT NOT NULL,
+  category TEXT NOT NULL,
+  priority TEXT NOT NULL DEFAULT 'normal',
+  url TEXT NOT NULL DEFAULT '/dashboard',
+  job_code TEXT,
+  actor_name TEXT,
+  target_tiers JSONB NOT NULL DEFAULT '["superadmin","admin","staff"]'::jsonb,
+  target_roles JSONB NOT NULL DEFAULT '[]'::jsonb,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS client_invoices (
+  id TEXT PRIMARY KEY,
+  invoice_number TEXT UNIQUE NOT NULL,
+  job_code TEXT,
+  branch_id TEXT,
+  payload JSONB NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS payment_receipts (
+  id TEXT PRIMARY KEY,
+  receipt_number TEXT UNIQUE NOT NULL,
+  invoice_id TEXT NOT NULL,
+  payload JSONB NOT NULL,
+  paid_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);

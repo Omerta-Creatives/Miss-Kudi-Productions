@@ -8,7 +8,7 @@ export default function Process() {
       <section className="marketing-stage-hero">
         <img
           src="/images/pattern-cutting-studio.jpg"
-          alt="Pattern designer and cutting master inspecting graded CAD garment blueprints and fabric bolts"
+          alt="Pattern designer and cutting master inspecting garment blocks and fabric bolts"
           width={1920}
           height={1080}
           fetchPriority="high"
@@ -23,69 +23,65 @@ export default function Process() {
               <h1 className="hero-fs-title">
                 From your brief
                 <br />
-                to bulk production.
+                to finished garments.
               </h1>
 
               <p className="hero-fs-description">
-                Five quality-gated stages from pattern studio and cutting tables to AQL finishing.
+                Clear milestones from pattern drafting and cutting to sewing, pressing, and
+                delivery.
               </p>
 
               <div className="hero-fs-badges" style={{ marginBottom: 20 }}>
-                <span className="hero-fs-chip-primary mono">
-                  How we work: 5-stage pipeline
-                </span>
-                <span className="hero-fs-chip-outline mono">
-                  Quality-gated milestones
-                </span>
+                <span className="hero-fs-chip-primary mono">How we work</span>
+                <span className="hero-fs-chip-outline mono">Surulere Atelier</span>
               </div>
 
               <div className="hero-fs-actions">
                 <Link className="button hero-fs-btn-gold" href="/quote">
-                  Start Stage 01
+                  Request Quote
                 </Link>
                 <Link className="button hero-fs-btn-glass" href="/size-charts">
-                  Size Calculator
+                  Size Guide
                 </Link>
               </div>
             </div>
 
             <div className="marketing-stage-card">
               <div className="marketing-stage-card-head mono">
-                <span>Five-stage floor timeline</span>
-                <span>3 to 5 weeks total</span>
+                <span>Typical timeline</span>
+                <span>3 to 5 weeks</span>
               </div>
               <div className="marketing-stage-metrics">
                 <div>
-                  <span className="mono">Stages 01 to 02</span>
+                  <span className="mono">Brief &amp; Pattern</span>
                   <strong className="mono">Days 1 to 7</strong>
-                  <small>Brief Intake, CAD Pattern &amp; Costing</small>
+                  <small>Costing, master block &amp; grading</small>
                 </div>
                 <div>
-                  <span className="mono">Stage 03</span>
+                  <span className="mono">Sample &amp; Cutting</span>
                   <strong className="mono">Week 2</strong>
-                  <small>PPS Sign-Off &amp; Multi-Ply Cutting</small>
+                  <small>Sample approval &amp; bundle cutting</small>
                 </div>
                 <div>
-                  <span className="mono">Stages 04 to 05</span>
+                  <span className="mono">Sewing &amp; Delivery</span>
                   <strong className="mono">Weeks 3 to 5</strong>
-                  <small>Bulk Sewing, AQL 2.5 QC &amp; Dispatch</small>
+                  <small>Bulk sewing, pressing &amp; dispatch</small>
                 </div>
               </div>
-              <a href="#stage-01" className="marketing-stage-scroll mono">
-                <span>Jump to stage-by-stage journey</span>
+              <a href="#brief" className="marketing-stage-scroll mono">
+                <span>See each step below</span>
               </a>
             </div>
           </div>
 
-          <nav className="process-jump-ribbon" aria-label="Jump to production stage">
+          <nav className="process-jump-ribbon" aria-label="Jump to production step">
             {processStages.map((stage) => (
               <a
-                key={stage.number}
-                href={`#stage-${stage.number}`}
+                key={stage.id}
+                href={`#${stage.id}`}
                 className="process-jump-pill mono"
               >
-                <span>Stage {stage.number}</span>
-                <strong>{stage.title}</strong>
+                <strong>{stage.stageCode}</strong>
               </a>
             ))}
           </nav>
@@ -96,27 +92,26 @@ export default function Process() {
         <div className="section-heading">
           <div>
             <h2>
-              Transparent milestones at
+              Clear sign-offs at
               <br />
-              every station on the floor.
+              every station.
             </h2>
           </div>
           <p>
-            Each stage is signed off by a dedicated specialist before your order advances to the
-            next station.
+            Each step is checked by our team before your order moves forward on the floor.
           </p>
         </div>
 
         <div className="process-journey-timeline">
           {processStages.map((stage, idx) => (
             <article
-              key={stage.number}
-              id={`stage-${stage.number}`}
+              key={stage.id}
+              id={stage.id}
               className="process-stage-card"
             >
               <div className="process-stage-copy">
                 <h3 style={{ fontSize: "clamp(20px, 2.2vw, 25px)", margin: "0 0 10px" }}>
-                  {stage.number}. {stage.title}
+                  {stage.title}
                 </h3>
                 <div
                   style={{
@@ -144,7 +139,7 @@ export default function Process() {
                     marginBottom: 12,
                   }}
                 >
-                  Lead Station: {stage.leadRole}
+                  Station: {stage.leadRole}
                 </div>
                 <p
                   style={{
@@ -157,7 +152,7 @@ export default function Process() {
                   {stage.copy}
                 </p>
                 <div className="ticket-label" style={{ marginBottom: 8 }}>
-                  Mandatory stage deliverables &amp; QC gates
+                  What happens here
                 </div>
                 <ul className="service-deliverables-list">
                   {stage.checkpoints.map((cp) => (
@@ -186,18 +181,15 @@ export default function Process() {
 
         <div className="marketing-bottom-cta-banner">
           <div>
-            <h3>Generate your instant Job Code &amp; Pro-Forma Quote.</h3>
-            <p>
-              Includes live MOQ volume discounts, fabric consumption yardage and a printable
-              Factory Job Ticket.
-            </p>
+            <h3>Ready to start your order?</h3>
+            <p>Get an instant cost estimate, fabric yardage, and printable Job Ticket.</p>
           </div>
           <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
             <Link className="button hero-fs-btn-gold" href="/quote">
-              Configure Quote
+              Request Quote
             </Link>
             <Link className="button hero-fs-btn-glass" href="/size-charts">
-              Size Calculator
+              Size Guide
             </Link>
           </div>
         </div>

@@ -18,6 +18,7 @@ import {
   enforceRequestRateLimit,
   RATE_LIMIT_PROFILES,
 } from "../../lib/rate-limit";
+import { recordAndDispatchNotification } from "../../lib/web-push-server";
 
 // Server-side fallback store for API requests during runtime
 const serverOrders: ProductionOrder[] = [...INITIAL_ORDERS];
@@ -218,6 +219,19 @@ export async function POST(request: Request) {
   } catch {
     persisted = false;
   }
+
+  // Push real-time notification to subscribed Plant Admins, Superadmin HQ & Pattern Studio
+  await recordAndDispatchNotification({
+    title: `New Production Brief · ${newOrder.jobCode}`,
+    body: `${newOrder.company} requested ${newOrder.exactQuantity.toLocaleString()} pcs (${newOrder.garmentCategory}) · Est. ₦${newOrder.totalQuoteNgn.toLocaleString()}.`,
+    category: "order_intake",
+    priority: "high",
+    url: `/tracker?job=${encodeURIComponent(newOrder.jobCode)}`,
+    jobCode: newOrder.jobCode,
+    actorName: newOrder.company,
+    targetTiers: ["superadmin", "admin", "staff"],
+    targetRoles: ["pattern_designer", "production_manager"],
+  }).catch(() => {});
 
   return attachRateLimitHeaders(
     NextResponse.json(

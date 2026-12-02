@@ -168,10 +168,14 @@ export default function FactoryWorkspacePage() {
       window.addEventListener("mkp:session-change", syncWorkspace);
       window.addEventListener("mkp:branch-change", syncWorkspace);
       window.addEventListener("mkp:billing-change", syncWorkspace);
+      window.addEventListener("mkp:idb-hydrated", syncWorkspace);
+      window.addEventListener("mkp:data-change", syncWorkspace);
       return () => {
         window.removeEventListener("mkp:session-change", syncWorkspace);
         window.removeEventListener("mkp:branch-change", syncWorkspace);
         window.removeEventListener("mkp:billing-change", syncWorkspace);
+        window.removeEventListener("mkp:idb-hydrated", syncWorkspace);
+        window.removeEventListener("mkp:data-change", syncWorkspace);
       };
     }
   }, []);

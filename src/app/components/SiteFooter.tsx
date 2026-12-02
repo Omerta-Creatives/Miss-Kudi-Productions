@@ -59,16 +59,16 @@ export default function SiteFooter() {
           <h4>Production</h4>
           <ul>
             <li>
-              <Link href="/services">Capabilities &amp; MOQ</Link>
+              <Link href="/services">Services &amp; MOQ</Link>
             </li>
             <li>
-              <Link href="/process">Five-Stage Process</Link>
+              <Link href="/process">Production Process</Link>
             </li>
             <li>
-              <Link href="/size-charts">Size &amp; Grading Matrix</Link>
+              <Link href="/size-charts">Size Guide</Link>
             </li>
             <li>
-              <Link href="/quote">Request Production Quote</Link>
+              <Link href="/quote">Request Quote</Link>
             </li>
           </ul>
         </div>

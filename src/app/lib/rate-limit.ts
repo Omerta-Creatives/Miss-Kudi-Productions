@@ -96,6 +96,24 @@ export const RATE_LIMIT_PROFILES = {
     limit: 60,
     windowMs: 60_000,
   },
+  /** IndexedDB outbox batch sync writes */
+  syncMutation: {
+    namespace: "sync_mutation",
+    limit: 60,
+    windowMs: 60_000,
+  },
+  /** IndexedDB snapshot & notification reads */
+  syncRead: {
+    namespace: "sync_read",
+    limit: 90,
+    windowMs: 60_000,
+  },
+  /** Web Push subscription & dispatch endpoints */
+  pushAction: {
+    namespace: "push_action",
+    limit: 30,
+    windowMs: 60_000,
+  },
 } as const satisfies Record<string, RateLimitProfile>;
 
 const MAX_BUCKETS = 5_000;

@@ -17,6 +17,7 @@ import {
   setCurrentSessionUser,
 } from "../lib/production-os";
 import { UiIcon } from "./UiIcon";
+import { OfflineSyncPushBar } from "./OfflineSyncPushBar";
 
 export default function SiteHeader() {
   const pathname = usePathname();
@@ -67,7 +68,7 @@ export default function SiteHeader() {
               expiresAt: meta.expiresAt,
               sessionId: meta.sessionId,
             });
-          } else {
+          } else if (!data?.offline && navigator.onLine) {
             setAuthenticated(false);
             setSessionMeta(null);
           }
@@ -224,6 +225,13 @@ export default function SiteHeader() {
         </nav>
 
         <div className="header-actions-group">
+          {isInternalRoute && authenticated && (
+            <OfflineSyncPushBar
+              user={user}
+              authenticated={authenticated}
+              variant="header"
+            />
+          )}
           {isInternalRoute ? (
             authenticated ? (
               <>
@@ -379,6 +387,13 @@ export default function SiteHeader() {
               >
                 {signingOut ? "Signing out..." : "Sign Out"}
               </button>
+            </div>
+            <div style={{ marginTop: 8 }} onClick={() => setDrawerOpen(false)}>
+              <OfflineSyncPushBar
+                user={user}
+                authenticated={authenticated}
+                variant="drawer"
+              />
             </div>
           </div>
         )}

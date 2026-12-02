@@ -3,52 +3,46 @@ import { facilityHighlights } from "../data";
 
 const PUBLIC_CRAFT_LEADS = [
   {
-    role: "Production & Client Strategy",
+    role: "Operations & Client Partnerships",
     name: "Kudi Lasisi",
     facility: "1, Alawode Street, Kilo, Surulere",
     focus:
-      "End-to-end floor capacity planning, private-label collection scheduling and international brand partnerships.",
-    metric: "99.6% On-Time Dispatch",
+      "Production scheduling, private-label onboarding, and brand partnerships.",
   },
   {
-    role: "CAD Pattern & Grading Studio",
-    name: "Pattern & Grading Division",
-    facility: "CAD Pattern & Sample Studio, Surulere",
+    role: "Pattern & Grading",
+    name: "Pattern Studio",
+    facility: "Kilo, Surulere",
     focus:
-      "CAD master block drafting, couture draping, first-fit toile development and XS to XXL size grading.",
-    metric: "99.4% Fit Approval",
+      "Master block drafting, fit sample development, and XS to XXL size grading.",
   },
   {
-    role: "Master Cutting & Marker Studio",
-    name: "Bulk Lay & Marker Division",
-    facility: "Cutting & Marker Floor, Surulere",
+    role: "Cutting & Marker Layout",
+    name: "Cutting Floor",
+    facility: "Kilo, Surulere",
     focus:
-      "24-hour fabric relaxation, zero-waste marker nesting, shade-lot bundling and precision multi-ply cutting.",
-    metric: "94.8% Marker Yield",
+      "Fabric relaxation, clean marker layout, shade-lot sorting, and bundle cutting.",
   },
   {
-    role: "Master Tailoring & Sewing Lines",
-    name: "Industrial Cut-and-Sew Division",
-    facility: "Bulk Cut-and-Sew Floor, Surulere",
+    role: "Bulk Sewing",
+    name: "Cut-and-Sew Team",
+    facility: "Kilo, Surulere",
     focus:
-      "Balanced industrial lockstitch, French-seam resortwear, heavyweight streetwear and structured outerwear lines.",
-    metric: "98.9% Inline Pass Rate",
+      "Dedicated sewing lines for streetwear, resortwear, uniforms, and structured tailoring.",
   },
   {
-    role: "AQL 2.5 Quality Assurance Bay",
-    name: "Quality Inspection & Finishing Team",
-    facility: "AQL 2.5 QC & Finishing Bay, Surulere",
+    role: "Inspection & Pressing",
+    name: "Quality & Finishing Team",
+    facility: "Kilo, Surulere",
     focus:
-      "36-point garment measurement verification, seam tensile testing, steam finishing and export carton sign-off.",
-    metric: "AQL 2.5 Verified",
+      "Measurement verification, steam pressing, labeling, and carton sign-off.",
   },
   {
-    role: "Private-Label & Merchandising Desk",
-    name: "Brand Onboarding & Sampling Desk",
-    facility: "Client Merchandising Desk, Surulere",
+    role: "Sampling & Trims",
+    name: "Merchandising Desk",
+    facility: "Kilo, Surulere",
     focus:
-      "Tech-pack onboarding, trim & woven label sourcing, and pre-production sample approvals for fashion labels.",
-    metric: "7 to 14 Day Sample Lead",
+      "Woven label sourcing, trim matching, and pre-production sample coordination.",
   },
 ];
 
@@ -60,7 +54,7 @@ export default function About() {
       <section className="marketing-stage-hero">
         <img
           src="/images/hero-lagos-atelier.jpg"
-          alt="Miss Kuddy Global Resources Enterprises Ltd flagship Lagos garment atelier with pattern tables and master tailors"
+          alt="Miss Kuddy Global Resources Enterprises Ltd atelier with pattern tables and master tailors"
           width={1920}
           height={1080}
           fetchPriority="high"
@@ -75,12 +69,12 @@ export default function About() {
               <h1 className="hero-fs-title">
                 Built for brands.
                 <br />
-                Scaled in Surulere.
+                Made in Surulere.
               </h1>
 
               <p className="hero-fs-description">
-                Fashion patternmaking and industrial garment manufacturing under one roof at 1,
-                Alawode Street, Kilo, Surulere, Lagos.
+                Pattern making, sampling, and bulk garment production under one roof at 1, Alawode
+                Street, Kilo, Surulere, Lagos.
               </p>
 
               <div className="hero-fs-badges" style={{ marginBottom: 20 }}>
@@ -88,7 +82,7 @@ export default function About() {
                   Miss Kuddy Global Resources Enterprises Ltd
                 </span>
                 <span className="hero-fs-chip-outline mono">
-                  1, Alawode Street, Kilo, Surulere
+                  Kilo, Surulere, Lagos
                 </span>
               </div>
 
@@ -97,35 +91,35 @@ export default function About() {
                   Request Quote
                 </Link>
                 <Link className="button hero-fs-btn-glass" href="/services">
-                  Explore Capabilities
+                  View Services
                 </Link>
               </div>
             </div>
 
             <div className="marketing-stage-card">
               <div className="marketing-stage-card-head mono">
-                <span>Surulere facility output</span>
+                <span>Atelier overview</span>
                 <span>Kilo, Surulere</span>
               </div>
               <div className="marketing-stage-metrics">
                 <div>
-                  <span className="mono">Monthly capacity</span>
-                  <strong className="mono">35,500+ Pcs</strong>
-                  <small>1, Alawode Street, Kilo, Surulere</small>
+                  <span className="mono">Address</span>
+                  <strong className="mono">1, Alawode St</strong>
+                  <small>Kilo, Surulere, Lagos</small>
                 </div>
                 <div>
-                  <span className="mono">Industrial machines</span>
-                  <strong className="mono">92+ Stations</strong>
-                  <small>Lockstitch, Overlock &amp; Steam</small>
+                  <span className="mono">Direct line</span>
+                  <strong className="mono">08183477399</strong>
+                  <small>misskudy@gmail.com</small>
                 </div>
                 <div>
-                  <span className="mono">Quality benchmark</span>
-                  <strong className="mono">99.4% Yield</strong>
-                  <small>AQL 2.5 36-Point Audit</small>
+                  <span className="mono">Minimum order</span>
+                  <strong className="mono">50+ Pieces</strong>
+                  <small>XS to XXL sizing</small>
                 </div>
               </div>
               <a href="#philosophy" className="marketing-stage-scroll mono">
-                <span>Explore facility &amp; teams</span>
+                <span>Explore our atelier</span>
               </a>
             </div>
           </div>
@@ -140,14 +134,14 @@ export default function About() {
         <div className="section-heading">
           <div>
             <h2>
-              Where pattern precision meets
+              Careful pattern work and
               <br />
-              disciplined floor execution.
+              steady floor execution.
             </h2>
           </div>
           <p>
-            Every run is governed by graded measurement tolerances, balanced sewing lines and AQL
-            2.5 quality audits.
+            Every order moves through clear fit checks, balanced sewing lines, and final pressing
+            before packing.
           </p>
         </div>
 
@@ -155,18 +149,17 @@ export default function About() {
           <figure className="about-triptych-card">
             <img
               src="/images/pattern-cutting-studio.jpg"
-              alt="Pattern designer inspecting graded CAD garment blocks and fabric bolts"
+              alt="Pattern designer reviewing garment blocks and fabric bolts"
               width={600}
               height={420}
               loading="lazy"
               decoding="async"
             />
             <figcaption>
-              <h3>Digital CAD Blocks &amp; Marker Efficiency</h3>
-              <span className="ticket-label mono">01: Pattern &amp; grading studio</span>
+              <h3>Pattern Drafting &amp; Grading</h3>
+              <span className="ticket-label mono">Pattern studio</span>
               <p>
-                Our Surulere pattern designers draft master blocks, grade across XS to XXL size
-                ratios, and nest markers to achieve 94%+ fabric utilization.
+                We draft clean master blocks, build fit samples, and grade across XS to XXL sizes.
               </p>
             </figcaption>
           </figure>
@@ -181,11 +174,11 @@ export default function About() {
               decoding="async"
             />
             <figcaption>
-              <h3>Balanced Cut-and-Sew Production</h3>
-              <span className="ticket-label mono">02: Industrial sewing lines</span>
+              <h3>Cut-and-Sew Production</h3>
+              <span className="ticket-label mono">Sewing floor</span>
               <p>
-                92+ industrial lockstitch, 5-thread overlock, coverstitch and buttonhole machines
-                configured in modular lines for woven tailoring, jersey streetwear and resortwear.
+                Dedicated lockstitch, overlock, coverstitch, and buttonhole stations tailored to
+                your fabric and garment style.
               </p>
             </figcaption>
           </figure>
@@ -193,18 +186,18 @@ export default function About() {
           <figure className="about-triptych-card">
             <img
               src="/images/qc-finishing-bay.jpg"
-              alt="Quality control inspector measuring tailored olive jacket on dress form"
+              alt="Quality inspector checking a tailored jacket on a dress form"
               width={600}
               height={420}
               loading="lazy"
               decoding="async"
             />
             <figcaption>
-              <h3>36-Point Inspection &amp; Export Finishing</h3>
-              <span className="ticket-label mono">03: AQL 2.5 quality &amp; dispatch</span>
+              <h3>Inspection &amp; Finishing</h3>
+              <span className="ticket-label mono">Finishing bay</span>
               <p>
-                Every garment is measured against approved point-of-measure (POM) tolerances,
-                vacuum-steam pressed, tagged, and packed with a printable AQL 2.5 QC Passport.
+                Each piece is measured, thread-trimmed, steam pressed, labeled, and packed ready for
+                retail or delivery.
               </p>
             </figcaption>
           </figure>
@@ -218,15 +211,14 @@ export default function About() {
         <div className="section-heading">
           <div>
             <h2>
-              Three specialized divisions at
+              Our facility at
               <br />
               1, Alawode Street, Kilo, Surulere.
             </h2>
           </div>
           <p>
-            35,500+ units monthly capacity under one roof in Kilo, Surulere, Lagos, with dedicated
-            power redundancy and climate-controlled fabric stores. Direct line: 08183477399 ·
-            misskudy@gmail.com.
+            Pattern studio, sewing lines, and finishing bay under one roof in Surulere, Lagos.
+            Reach us on 08183477399 or misskudy@gmail.com.
           </p>
         </div>
 
@@ -266,7 +258,7 @@ export default function About() {
 
           <div className="taste-plant-secondary-stack">
             {secondaryPlants.map((plant) => (
-              <article key={plant.code} className="taste-plant-secondary-card">
+              <article key={plant.name} className="taste-plant-secondary-card">
                 <figure className="taste-plant-secondary-figure">
                   <img
                     src={plant.image}
@@ -297,14 +289,14 @@ export default function About() {
         <div className="section-heading">
           <div>
             <h2>
-              Specialist leads assigned to
+              Dedicated teams on
               <br />
-              every client production run.
+              every production run.
             </h2>
           </div>
           <p>
-            Every brand order is paired with a dedicated Pattern Designer, Cutting Master, Sewing
-            Line Lead and Quality Control Inspector.
+            Each order is paired with pattern, cutting, sewing, and finishing specialists from
+            intake to delivery.
           </p>
         </div>
 
@@ -312,20 +304,8 @@ export default function About() {
           {PUBLIC_CRAFT_LEADS.map((member) => (
             <article key={member.name} className="artisan-leader-card">
               <h3 style={{ margin: "0 0 8px", fontSize: 18 }}>{member.name}</h3>
-              <div
-                style={{
-                  display: "flex",
-                  justifyContent: "space-between",
-                  alignItems: "center",
-                  gap: 8,
-                  marginBottom: 8,
-                  flexWrap: "wrap",
-                }}
-              >
+              <div style={{ marginBottom: 8 }}>
                 <span className="mkp-badge mkp-badge-olive">{member.role}</span>
-                <span className="mono mkp-muted-text" style={{ fontSize: 11 }}>
-                  {member.metric}
-                </span>
               </div>
               <div
                 style={{
@@ -353,18 +333,18 @@ export default function About() {
 
         <div className="marketing-bottom-cta-banner">
           <div>
-            <h3>Ready to schedule your collection on our Surulere lines?</h3>
+            <h3>Ready to plan your next production run?</h3>
             <p>
-              Configure your garment category, unit volume, and XS to XXL grading ratio in our Quote
-              Studio for an instant pro-forma estimate.
+              Share your garment category, quantity, and XS to XXL size breakdown for an instant
+              estimate.
             </p>
           </div>
           <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
             <Link className="button hero-fs-btn-gold" href="/quote">
-              Open Quote Studio
+              Request Quote
             </Link>
             <Link className="button hero-fs-btn-glass" href="/process">
-              5-Stage Process
+              Our Process
             </Link>
           </div>
         </div>

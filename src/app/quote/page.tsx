@@ -8,7 +8,7 @@ export default function Quote() {
       <section className="marketing-stage-hero marketing-stage-hero-compact">
         <img
           src="/images/lagos-atelier-lookbook.jpg"
-          alt="Surulere fashion atelier showroom featuring olive linen blazers, ecru resortwear shirts and tailored trousers on a brass garment rail"
+          alt="Surulere atelier showroom featuring tailored blazers, shirts, and trousers on a garment rail"
           width={1920}
           height={1080}
           fetchPriority="high"
@@ -27,39 +27,35 @@ export default function Quote() {
               </h1>
 
               <p className="hero-fs-description">
-                Configure garment category, volume, and size curve for an instant pro-forma quote.
+                Select your garment type, quantity, and size ratio for an instant estimate.
               </p>
 
               <div className="hero-fs-badges">
-                <span className="hero-fs-chip-primary mono">
-                  Production quote &amp; costing studio
-                </span>
-                <span className="hero-fs-chip-outline mono">
-                  Instant pro-forma &amp; Job Ticket
-                </span>
+                <span className="hero-fs-chip-primary mono">Quote Studio</span>
+                <span className="hero-fs-chip-outline mono">Instant Estimate &amp; Job Ticket</span>
               </div>
             </div>
 
             <div className="marketing-stage-card">
               <div className="marketing-stage-card-head mono">
-                <span>B2B volume tier discounts</span>
+                <span>Volume discounts</span>
                 <span>Applied automatically</span>
               </div>
               <div className="marketing-stage-metrics">
                 <div>
-                  <span className="mono">100 to 499 pieces</span>
+                  <span className="mono">100 to 499 pcs</span>
                   <strong className="mono">3% to 8% Off</strong>
-                  <small>Emerging &amp; contemporary runs</small>
+                  <small>Capsule &amp; seasonal runs</small>
                 </div>
                 <div>
-                  <span className="mono">500 to 999 pieces</span>
-                  <strong className="mono">12% Efficiency</strong>
-                  <small>Dedicated multi-station line</small>
+                  <span className="mono">500 to 999 pcs</span>
+                  <strong className="mono">12% Off</strong>
+                  <small>Dedicated sewing line</small>
                 </div>
                 <div>
-                  <span className="mono">1,000 to 5,000+ pieces</span>
+                  <span className="mono">1,000+ pcs</span>
                   <strong className="mono">Up to 18% Off</strong>
-                  <small>High-volume enterprise runs</small>
+                  <small>Bulk enterprise orders</small>
                 </div>
               </div>
               <Link href="/size-charts" className="marketing-stage-scroll mono">
@@ -73,70 +69,58 @@ export default function Quote() {
       <section className="quote-section section-wrap" id="quote" style={{ paddingTop: 72 }}>
         <div className="quote-copy">
           <h2 style={{ fontSize: "clamp(26px, 3vw, 38px)", margin: "0 0 16px" }}>
-            What happens when you
+            What happens after you
             <br />
-            submit your brief?
+            send your brief?
           </h2>
           <p>
-            Every inquiry generates a unique Job Code (MKP-...), calculates your Bill of Materials
-            yardage, and assigns a dedicated Pattern Designer, Master Tailor Lead, and AQL 2.5 QC
-            Inspector.
+            You receive an instant Job Code, estimated fabric yardage, and a printable Job Ticket
+            while our team reviews your specifications.
           </p>
 
           <figure className="quote-editorial-figure">
             <img
               src="/images/private-label-finishing.jpg"
-              alt="Custom woven damask neck labels, corozo buttons, spec tags and folded olive and ecru textiles"
+              alt="Custom woven neck labels, buttons, tags, and folded textiles"
               width={720}
               height={480}
               loading="lazy"
               decoding="async"
             />
             <figcaption className="image-caption">
-              <span>Private-label &amp; CMT specifications</span>
-              <span className="mono">MOQ 50+ pcs, AQL 2.5</span>
+              <span>Private-label &amp; CMT</span>
+              <span className="mono">MOQ 50+ pcs</span>
             </figcaption>
           </figure>
 
           <div className="quote-detail">
-            <span className="detail-mark mono">01</span>
-            <div>
-              <strong>For Fashion Labels &amp; Corporate Buyers</strong>
-              <span>
-                Bulk cut-and-sew, private-label damask tags, and CAD pattern development
-              </span>
-            </div>
+            <strong>Fashion Labels &amp; Corporate Buyers</strong>
+            <span>Bulk cut-and-sew, custom woven labels, and pattern development</span>
           </div>
           <div className="quote-detail">
-            <span className="detail-mark mono">02</span>
-            <div>
-              <strong>Kilo, Surulere &amp; International Dispatch</strong>
-              <span>1, Alawode Street, Kilo, Surulere, Lagos, Nigeria</span>
-            </div>
+            <strong>Kilo, Surulere &amp; Worldwide Delivery</strong>
+            <span>1, Alawode Street, Kilo, Surulere, Lagos, Nigeria</span>
           </div>
           <div className="quote-detail">
-            <span className="detail-mark mono">03</span>
-            <div>
-              <strong>Direct Production Desk</strong>
-              <span>
-                <a href="tel:+2348183477399">08183477399</a> ·{" "}
-                <a href="mailto:misskudy@gmail.com">misskudy@gmail.com</a>
-              </span>
-            </div>
+            <strong>Direct Production Desk</strong>
+            <span>
+              <a href="tel:+2348183477399">08183477399</a> ·{" "}
+              <a href="mailto:misskudy@gmail.com">misskudy@gmail.com</a>
+            </span>
           </div>
 
           <div style={{ marginTop: 24, display: "flex", gap: 16, flexWrap: "wrap" }}>
             <Link className="underlined-link" href="/size-charts">
-              Size &amp; Ratio Calculator
+              Size Guide &amp; Calculator
             </Link>
             <Link className="underlined-link" href="/process">
-              5-Stage Production Process
+              Production Process
             </Link>
           </div>
 
           <div className="faq-accordion-stack" style={{ marginTop: 32 }}>
             <div className="ticket-label" style={{ marginBottom: 10 }}>
-              Quotation &amp; onboarding FAQs
+              Common questions
             </div>
             {productionFaqs.map((faq, idx) => (
               <details

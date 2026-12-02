@@ -6,7 +6,8 @@ export const metadata = {
   title:
     "Miss Kuddy Global Resources Enterprises Ltd · Garment Manufacturing in Surulere, Lagos",
   description:
-    "Miss Kuddy Global Resources Enterprises Ltd — B2B garment manufacturing partner at 1, Alawode Street, Kilo, Surulere, Lagos (08183477399 · misskudy@gmail.com). Bulk cut-and-sew, private-label production, CAD pattern grading, and AQL 2.5 quality control.",
+    "Miss Kuddy Global Resources Enterprises Ltd — Garment manufacturing partner at 1, Alawode Street, Kilo, Surulere, Lagos (08183477399 · misskudy@gmail.com). Bulk cut-and-sew, private-label production, pattern grading, and quality control.",
+  manifest: "/manifest.webmanifest",
   icons: {
     icon: "/images/mk-logo.svg",
     apple: "/images/mk-apple-icon.png",

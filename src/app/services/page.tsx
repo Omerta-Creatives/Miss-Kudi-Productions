@@ -7,7 +7,7 @@ export default function Services() {
       <section className="marketing-stage-hero">
         <img
           src="/images/sewing-production-line.jpg"
-          alt="Nigerian master tailors operating industrial lockstitch sewing machines in the Miss Kudi Productions Surulere, Lagos factory"
+          alt="Master tailors operating industrial sewing machines in Surulere, Lagos"
           width={1920}
           height={1080}
           fetchPriority="high"
@@ -20,58 +20,55 @@ export default function Services() {
           <div className="marketing-stage-grid">
             <div className="marketing-stage-copy">
               <h1 className="hero-fs-title">
-                Manufacturing that
+                Manufacturing built
                 <br />
-                moves your brand forward.
+                around your brand.
               </h1>
 
               <p className="hero-fs-description">
-                Cut-Make-Trim and full-package production built around your patterns, grading, and calendar.
+                Cut-Make-Trim and full-package production shaped around your patterns, sizing, and
+                timeline.
               </p>
 
               <div className="hero-fs-badges" style={{ marginBottom: 20 }}>
-                <span className="hero-fs-chip-primary mono">
-                  Manufacturing capabilities
-                </span>
-                <span className="hero-fs-chip-outline mono">
-                  CMT &amp; Full-Package (FOB)
-                </span>
+                <span className="hero-fs-chip-primary mono">Services</span>
+                <span className="hero-fs-chip-outline mono">CMT &amp; Full Package</span>
               </div>
 
               <div className="hero-fs-actions">
                 <Link className="button hero-fs-btn-gold" href="/quote">
-                  Calculate Quote
+                  Request Quote
                 </Link>
                 <Link className="button hero-fs-btn-glass" href="/size-charts">
-                  Size Calculator
+                  Size Guide
                 </Link>
               </div>
             </div>
 
             <div className="marketing-stage-card">
               <div className="marketing-stage-card-head mono">
-                <span>Production specifications</span>
-                <span>AQL 2.5 Verified</span>
+                <span>At a glance</span>
+                <span>Surulere, Lagos</span>
               </div>
               <div className="marketing-stage-metrics">
                 <div>
-                  <span className="mono">Minimum order (MOQ)</span>
-                  <strong className="mono">50 to 5,000+ Pcs</strong>
-                  <small>Split across XS to XXL size curves</small>
+                  <span className="mono">Minimum order</span>
+                  <strong className="mono">50+ Pieces</strong>
+                  <small>Split across XS to XXL</small>
                 </div>
                 <div>
-                  <span className="mono">Turnaround window</span>
+                  <span className="mono">Turnaround</span>
                   <strong className="mono">3 to 6 Weeks</strong>
-                  <small>7 to 14 days for 1st fit sample</small>
+                  <small>7 to 14 days for fit sample</small>
                 </div>
                 <div>
-                  <span className="mono">Marker utilization</span>
-                  <strong className="mono">94.6%+ Yield</strong>
-                  <small>CAD nested pattern blocks</small>
+                  <span className="mono">Branding</span>
+                  <strong className="mono">Private Label</strong>
+                  <small>Woven tags, trims &amp; packing</small>
                 </div>
               </div>
               <a href="#capabilities" className="marketing-stage-scroll mono">
-                <span>Explore four production pillars</span>
+                <span>Explore services</span>
               </a>
             </div>
           </div>
@@ -82,14 +79,14 @@ export default function Services() {
         <div className="section-heading">
           <div>
             <h2>
-              Complete garment execution
+              End-to-end garment work
               <br />
               under one roof.
             </h2>
           </div>
           <p>
-            Every service tier includes dedicated artisan station assignment and printable
-            Production Job Tickets.
+            Pattern drafting, bulk sewing, custom labeling, and steam finishing handled in-house in
+            Surulere.
           </p>
         </div>
 
@@ -101,7 +98,7 @@ export default function Services() {
                 className={`taste-bento-card ${
                   isWide ? "bento-span-7 bento-horizontal" : "bento-span-5"
                 }`}
-                key={service.number}
+                key={service.id}
               >
                 <figure className="taste-bento-figure">
                   <img
@@ -113,7 +110,6 @@ export default function Services() {
                     decoding="async"
                     className="taste-bento-img"
                   />
-                  <span className="service-number mono">{service.number}</span>
                   <span className="service-moq-pill mono">{service.moqLabel}</span>
                 </figure>
                 <div className="taste-bento-body">
@@ -127,7 +123,7 @@ export default function Services() {
                   </ul>
                   <div className="taste-bento-footer mono">
                     <span>{service.leadTimeLabel}</span>
-                    <Link href="/quote">Configure Run</Link>
+                    <Link href="/quote">Get Quote</Link>
                   </div>
                 </div>
               </article>
@@ -143,59 +139,55 @@ export default function Services() {
         <div className="section-heading">
           <div>
             <h2>
-              Cut-Make-Trim (CMT) vs.
+              Cut-Make-Trim or
               <br />
-              Full-Package (FOB) Sourcing.
+              Full-Package production.
             </h2>
           </div>
-          <p>
-            Select the production model that matches your brand&apos;s textile supply chain.
-          </p>
+          <p>Choose the model that fits how you source your fabrics and trims.</p>
         </div>
 
         <div className="service-model-compare-grid">
           <article className="service-model-card">
-            <h3>Cut-Make-Trim (CMT) Manufacturing</h3>
+            <h3>Cut-Make-Trim (CMT)</h3>
             <div className="service-model-top mono">
-              <span className="mkp-badge mkp-badge-olive">Option A: CMT</span>
+              <span className="mkp-badge mkp-badge-olive">CMT</span>
               <span>Client-supplied fabric</span>
             </div>
             <p>
-              Ideal for fashion labels that import or weave proprietary textiles (such as custom
-              Adire, deadstock wool, or specialty prints) and need industrial pattern grading,
-              cutting, sewing, and AQL 2.5 finishing.
+              Bring your own fabrics—such as custom prints, adire, linen, or wool—and we handle
+              pattern grading, cutting, sewing, and pressing.
             </p>
             <ul className="service-deliverables-list">
-              <li>24-hour fabric roll relaxation &amp; shrinkage verification</li>
-              <li>CAD marker nesting to maximize yield from your supplied yardage</li>
-              <li>Thread matching, interlinings, and full sewing line execution</li>
+              <li>Fabric relaxation and shrinkage check</li>
+              <li>Efficient marker layout from your supplied rolls</li>
+              <li>Thread matching, interlinings, and full sewing</li>
             </ul>
             <div className="service-model-footer mono">
               <span>MOQ: 50 pcs / style</span>
-              <Link href="/quote">Quote CMT Run</Link>
+              <Link href="/quote">Quote CMT</Link>
             </div>
           </article>
 
           <article className="service-model-card service-model-card-dark">
-            <h3>Full-Package (FOB) Private-Label Production</h3>
+            <h3>Full-Package Private Label</h3>
             <div className="service-model-top mono">
-              <span className="hero-fs-chip-primary">Option B: Full Package (FOB)</span>
-              <span className="mkp-gold-text">Turnkey mill to carton</span>
+              <span className="hero-fs-chip-primary">Full Package</span>
+              <span className="mkp-gold-text">Fabric to packed carton</span>
             </div>
             <p>
-              Turnkey manufacturing utilizing our vetted textile mill inventory (240 to 480 GSM
-              combed jersey &amp; fleece, linen, gabardine, silk crepe) paired with custom woven
-              damask neck labels, care tags, and branded hardware.
+              Complete production using vetted cotton jersey, fleece, linen, twill, and silk
+              suppliers, finished with your custom woven labels and packaging.
             </p>
             <ul className="service-deliverables-list">
-              <li>Mill-certified fabric &amp; custom-dyed rib/drawcord sourcing</li>
-              <li>Custom woven damask neck labels, satin care labels &amp; swing tags</li>
-              <li>Steam pressing, barcode polybagging &amp; export carton dispatch</li>
+              <li>Fabric and rib sourcing matched to your brief</li>
+              <li>Custom woven neck labels, care labels, and swing tags</li>
+              <li>Steam pressing, polybagging, and carton packing</li>
             </ul>
             <div className="service-model-footer mono">
               <span>MOQ: 100 pcs / style</span>
               <Link href="/quote" className="mkp-gold-text">
-                Quote FOB Run
+                Quote Full Package
               </Link>
             </div>
           </article>
@@ -206,21 +198,17 @@ export default function Services() {
         <div className="section-heading">
           <div>
             <h2>
-              What we produce across
+              What we make on
               <br />
               our Surulere lines.
             </h2>
           </div>
-          <p>
-            Specialized machine attachments and needle gauges calibrated for knits, wovens, silks
-            and heavy twill.
-          </p>
+          <p>Calibrated machines and attachments for knits, wovens, silks, and heavy twill.</p>
         </div>
 
         <div className="taste-spec-index-ledger">
-          {garmentCategories.map((cat, idx) => (
+          {garmentCategories.map((cat) => (
             <article key={cat.title} className="taste-spec-row">
-              <div className="taste-spec-num mono">0{idx + 1}</div>
               <div className="taste-spec-title-col">
                 <h3>{cat.title}</h3>
                 <span className="taste-spec-tag mono">{cat.tag}</span>
@@ -248,7 +236,7 @@ export default function Services() {
 
         <div style={{ marginTop: 64, maxWidth: 860 }}>
           <div className="ticket-label" style={{ marginBottom: 12 }}>
-            Technical &amp; MOQ FAQs
+            Common questions
           </div>
           <div className="faq-accordion-stack">
             {productionFaqs.map((faq, idx) => (
@@ -269,18 +257,15 @@ export default function Services() {
 
         <div className="marketing-bottom-cta-banner">
           <div>
-            <h3>Have a tech pack or reference garment ready for costing?</h3>
-            <p>
-              Calculate your exact unit cost, volume discount tier, and graded fabric consumption in
-              under two minutes.
-            </p>
+            <h3>Have a garment or collection ready to price?</h3>
+            <p>Get an instant cost estimate and fabric yardage breakdown in minutes.</p>
           </div>
           <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
             <Link className="button hero-fs-btn-gold" href="/quote">
-              Start Inquiry
+              Request Quote
             </Link>
             <Link className="button hero-fs-btn-glass" href="/process">
-              5-Stage Process
+              Our Process
             </Link>
           </div>
         </div>

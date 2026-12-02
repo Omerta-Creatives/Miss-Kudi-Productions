@@ -1,11 +1,11 @@
 "use client";
 
-import React, { useState, useEffect, useRef, useCallback } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { UiIcon } from "./UiIcon";
 
-export interface JourneySlide {
-  step: string;
+interface JourneySlide {
+  id: string;
   stageTag: string;
   shortLabel: string;
   titleMain: string;
@@ -23,105 +23,105 @@ export interface JourneySlide {
 
 const JOURNEY_SLIDES: JourneySlide[] = [
   {
-    step: "01",
-    stageTag: "Chapter 01 of 06: Atelier Brief",
-    shortLabel: "Atelier Intake",
-    titleMain: "Your designs. Our expertise.",
-    titleAccent: "Production at scale.",
+    id: "brief",
+    stageTag: "Brief & Costing",
+    shortLabel: "Brief & Quote",
+    titleMain: "Your designs. Our craft.",
+    titleAccent: "Made cleanly at scale.",
     description:
-      "Your collection starts at our timber drafting tables in Surulere. We audit your tech packs, reference garments, target GSM weights, and XS to XXL size ratios to issue an instant Job Code and Bill of Materials.",
+      "Share your garment specs, fabric weight, and size breakdown for an instant quote and job ticket.",
     facility: "1, Alawode St, Kilo, Surulere",
-    leadRole: "Merchandising & Production Desk",
-    telemetryMetric: "Day 1 to 2, Instant Job Ticket",
-    deliverableBadge: "MOQ 50 to 5,000+ pcs",
+    leadRole: "Merchandising Desk",
+    telemetryMetric: "Instant Job Ticket",
+    deliverableBadge: "MOQ 50+ pcs",
     image: "/images/hero-lagos-atelier.jpg",
-    alt: "Master tailors and pattern designers working at timber drafting tables inside the Miss Kuddy Global Resources Enterprises Ltd garment atelier in Surulere, Lagos",
-    ctaLabel: "Instant Quote",
+    alt: "Tailors and pattern designers working inside Miss Kuddy Global Resources Enterprises Ltd in Surulere, Lagos",
+    ctaLabel: "Request Quote",
     ctaHref: "/quote",
   },
   {
-    step: "02",
-    stageTag: "Chapter 02 of 06: CAD Pattern & Grading",
-    shortLabel: "CAD Pattern Studio",
-    titleMain: "Precision CAD blocks and",
-    titleAccent: "zero-waste XS to XXL grading.",
+    id: "pattern",
+    stageTag: "Pattern Studio",
+    shortLabel: "Pattern & Grading",
+    titleMain: "Clean pattern blocks",
+    titleAccent: "graded from XS to XXL.",
     description:
-      "Senior Pattern Designers translate your silhouette into digital CAD blocks, grade every point-of-measure across XS to XXL, and craft a first-fit toile sample before a single bulk roll is cut.",
-    facility: "Surulere Pattern & Sample Studio",
-    leadRole: "Senior Pattern Designers",
-    telemetryMetric: "94.6% Fabric Marker Yield",
-    deliverableBadge: "XS to XXL Graded Spec",
+      "Our pattern makers draft master blocks, build fit samples, and lay markers for minimal fabric waste.",
+    facility: "Surulere Pattern Studio",
+    leadRole: "Pattern Designers",
+    telemetryMetric: "XS to XXL Grading",
+    deliverableBadge: "Fit Sample Included",
     image: "/images/pattern-cutting-studio.jpg",
-    alt: "Nigerian pattern designer inspecting graded CAD garment blocks, brass pattern weights and fabric bolts",
-    ctaLabel: "Size Calculator",
+    alt: "Pattern designer reviewing garment blocks and fabric bolts",
+    ctaLabel: "Size Guide",
     ctaHref: "/size-charts",
   },
   {
-    step: "03",
-    stageTag: "Chapter 03 of 06: Cutting & Trims",
-    shortLabel: "Cutting & Trims",
-    titleMain: "24-hour fabric relaxation and",
-    titleAccent: "custom woven damask labels.",
+    id: "cutting",
+    stageTag: "Cutting & Trims",
+    shortLabel: "Cutting & Labels",
+    titleMain: "Precision cutting and",
+    titleAccent: "custom woven branding.",
     description:
-      "Fabric bolts relax for 24 hours before multi-ply cutting. Every bundle is shade-lot tagged and paired with your brand's custom woven damask neck labels, satin care tags, and YKK hardware.",
-    facility: "Surulere Cutting & Trim Vault",
-    leadRole: "Cutting Masters & Trim Specialists",
-    telemetryMetric: "100% Cut-Panel Inspection",
+      "Relaxed fabric rolls are cut in shade-matched bundles and paired with your neck labels, tags, and hardware.",
+    facility: "Surulere Cutting Floor",
+    leadRole: "Cutting & Trims",
+    telemetryMetric: "Shade-Lot Checked",
     deliverableBadge: "Private-Label Ready",
     image: "/images/private-label-finishing.jpg",
-    alt: "Macro flat-lay of custom woven Miss Kudi damask neck labels, corozo buttons, spec tags and folded olive and ecru textiles",
-    ctaLabel: "Private-Label Specs",
+    alt: "Custom woven neck labels, buttons, tags, and folded textiles",
+    ctaLabel: "Capabilities",
     ctaHref: "/services",
   },
   {
-    step: "04",
-    stageTag: "Chapter 04 of 06: Sewing Floor",
-    shortLabel: "Bulk Sewing Line",
-    titleMain: "Balanced cut-and-sew lines",
-    titleAccent: "built for volume and precision.",
+    id: "sewing",
+    stageTag: "Sewing Floor",
+    shortLabel: "Bulk Sewing",
+    titleMain: "Dedicated sewing lines",
+    titleAccent: "built for clean consistency.",
     description:
-      "Dedicated industrial sewing lines are balanced specifically to your garment construction. Master Tailors execute consistent stitch-per-inch tension across streetwear, tailoring, and resortwear.",
-    facility: "Surulere Bulk Sewing Floor",
-    leadRole: "Master Tailor Leads",
-    telemetryMetric: "92 Active Sewing Stations",
-    deliverableBadge: "35,500+ pcs / month",
+      "Balanced sewing stations deliver steady stitch quality across jersey streetwear, resortwear, uniforms, and tailoring.",
+    facility: "Surulere Sewing Floor",
+    leadRole: "Master Tailors",
+    telemetryMetric: "92 Stations",
+    deliverableBadge: "Consistent Output",
     image: "/images/sewing-production-line.jpg",
-    alt: "Nigerian master tailors operating industrial lockstitch sewing machines in Surulere, Lagos garment factory floor",
-    ctaLabel: "5-Stage Workflow",
+    alt: "Master tailors operating industrial sewing machines in Surulere, Lagos",
+    ctaLabel: "Our Process",
     ctaHref: "/process",
   },
   {
-    step: "05",
-    stageTag: "Chapter 05 of 06: AQL 2.5 Audit",
-    shortLabel: "AQL 2.5 Quality Bay",
-    titleMain: "Strict AQL 2.5 quality gates",
-    titleAccent: "and vacuum-steam finishing.",
+    id: "quality",
+    stageTag: "Quality & Finishing",
+    shortLabel: "Inspection & Press",
+    titleMain: "Careful inspection and",
+    titleAccent: "crisp steam finishing.",
     description:
-      "Every batch undergoes strict AQL 2.5 inspection on dress forms and measurement tables. Approved garments are thread-trimmed, vacuum-steam pressed, barcode-polybagged, and manifested for dispatch.",
-    facility: "Surulere AQL 2.5 Finishing Bay",
-    leadRole: "AQL 2.5 QC Inspectors",
-    telemetryMetric: "99.4% AQL 2.5 Pass Rate",
-    deliverableBadge: "AQL 2.5 Verified",
+      "Every piece is checked against your measurement chart, trimmed, steam pressed, and neatly packed.",
+    facility: "Surulere Finishing Bay",
+    leadRole: "Quality Team",
+    telemetryMetric: "Measured & Pressed",
+    deliverableBadge: "Retail Ready",
     image: "/images/qc-finishing-bay.jpg",
-    alt: "Quality control inspector measuring tailored olive blazer on a dress form in Surulere, Lagos finishing bay",
-    ctaLabel: "Quality Standards",
+    alt: "Quality inspector measuring a tailored blazer on a dress form",
+    ctaLabel: "See Process",
     ctaHref: "/process",
   },
   {
-    step: "06",
-    stageTag: "Chapter 06 of 06: Global Dispatch",
-    shortLabel: "Retail Launch",
-    titleMain: "Retail-ready collections",
-    titleAccent: "delivered to your showroom.",
+    id: "dispatch",
+    stageTag: "Dispatch",
+    shortLabel: "Packing & Delivery",
+    titleMain: "Finished collections",
+    titleAccent: "ready for your customers.",
     description:
-      "From first pattern block to packed export cartons in 3 to 5 weeks. Your collection arrives pressed, labeled, and ready for flagship retail rails or direct-to-consumer fulfillment worldwide.",
-    facility: "Surulere Hub, Global Dispatch",
-    leadRole: "Export & Dispatch Desk",
-    telemetryMetric: "3 to 5 Weeks Turnaround",
-    deliverableBadge: "Global Dispatch",
+      "Packed by size ratio and delivered across Lagos, nationwide, or by international air cargo.",
+    facility: "Kilo, Surulere Hub",
+    leadRole: "Dispatch Desk",
+    telemetryMetric: "3 to 5 Weeks",
+    deliverableBadge: "Local & Global Delivery",
     image: "/images/lagos-atelier-lookbook.jpg",
-    alt: "Surulere fashion atelier showroom with olive linen blazers and resortwear on brass rail",
-    ctaLabel: "Start Production",
+    alt: "Showroom garment rail with finished blazers and resortwear",
+    ctaLabel: "Start Order",
     ctaHref: "/quote",
   },
 ];
@@ -129,10 +129,20 @@ const JOURNEY_SLIDES: JourneySlide[] = [
 export default function AnimatedHero() {
   const [activeIndex, setActiveIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
   const touchStartX = useRef<number | null>(null);
-  const filmstripRef = useRef<HTMLDivElement | null>(null);
+  const filmstripRef = useRef<HTMLDivElement>(null);
 
   const totalSlides = JOURNEY_SLIDES.length;
+
+  useEffect(() => {
+    if (typeof window === "undefined" || !window.matchMedia) return;
+    const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    setPrefersReducedMotion(mediaQuery.matches);
+    const handler = (e: MediaQueryListEvent) => setPrefersReducedMotion(e.matches);
+    mediaQuery.addEventListener("change", handler);
+    return () => mediaQuery.removeEventListener("change", handler);
+  }, []);
 
   const goToSlide = useCallback(
     (index: number) => {
@@ -151,84 +161,27 @@ export default function AnimatedHero() {
   }, [activeIndex, goToSlide]);
 
   useEffect(() => {
-    if (isPaused) return;
-    if (
-      typeof window !== "undefined" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    ) {
-      return;
-    }
-    const timer = window.setInterval(() => {
+    if (isPaused || prefersReducedMotion) return;
+    const timer = setInterval(() => {
       setActiveIndex((prev) => (prev + 1) % totalSlides);
-    }, 6000);
-    return () => window.clearInterval(timer);
-  }, [isPaused, totalSlides]);
+    }, 6200);
+    return () => clearInterval(timer);
+  }, [isPaused, prefersReducedMotion, totalSlides]);
 
   useEffect(() => {
-    const scroller = filmstripRef.current;
-    if (!scroller) return;
-    const items = scroller.querySelectorAll<HTMLElement>(".hero-fs-step-card");
-    const target = items[activeIndex];
-    if (!target) return;
+    const container = filmstripRef.current;
+    if (!container) return;
+    const activeTab = container.children[activeIndex] as HTMLElement | undefined;
+    if (!activeTab) return;
     const targetLeft =
-      target.offsetLeft - scroller.clientWidth / 2 + target.clientWidth / 2;
-    scroller.scrollTo({ left: Math.max(0, targetLeft), behavior: "smooth" });
-  }, [activeIndex]);
-
-  useEffect(() => {
-    if (typeof window === "undefined" || typeof CSS === "undefined") return;
-    if (
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
-      CSS.supports("(animation-timeline: view()) and (animation-range: entry)")
-    ) {
-      return;
-    }
-
-    const scroller = filmstripRef.current;
-    if (!scroller) return;
-    const entries = Array.from(
-      scroller.querySelectorAll<HTMLElement>(".hero-fs-step-card")
-    );
-    const animations = new Map<HTMLElement, Animation>();
-
-    entries.forEach((entry) => {
-      const anim = entry.animate(
-        {
-          transform: ["scale(0.94)", "scale(1)", "scale(0.94)"],
-          opacity: [0.75, 1, 0.75],
-        },
-        {
-          duration: 1,
-          fill: "both",
-        }
-      );
-      anim.pause();
-      animations.set(entry, anim);
+      activeTab.offsetLeft -
+      container.clientWidth / 2 +
+      activeTab.clientWidth / 2;
+    container.scrollTo({
+      left: Math.max(0, targetLeft),
+      behavior: prefersReducedMotion ? "auto" : "smooth",
     });
-
-    const tick = () => {
-      const scrollerRect = scroller.getBoundingClientRect();
-      if (scrollerRect.width <= 0) return;
-      entries.forEach((entry) => {
-        const anim = animations.get(entry);
-        if (!anim) return;
-        const entryRect = entry.getBoundingClientRect();
-        const rawProgress =
-          (entryRect.left + entryRect.width / 2 - scrollerRect.left) /
-          scrollerRect.width;
-        const clamped = Math.max(0, Math.min(1, rawProgress));
-        anim.currentTime = clamped;
-      });
-    };
-
-    scroller.addEventListener("scroll", tick, { passive: true });
-    tick();
-
-    return () => {
-      scroller.removeEventListener("scroll", tick);
-      animations.forEach((anim) => anim.cancel());
-    };
-  }, []);
+  }, [activeIndex, prefersReducedMotion]);
 
   const getRelativeOffset = (idx: number) => {
     let diff = idx - activeIndex;
@@ -237,7 +190,7 @@ export default function AnimatedHero() {
     return diff;
   };
 
-  const handleKeyDown = (e: React.KeyboardEvent) => {
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLElement>) => {
     if (e.key === "ArrowRight") {
       e.preventDefault();
       handleNext();
@@ -247,15 +200,16 @@ export default function AnimatedHero() {
     }
   };
 
-  const handleTouchStart = (e: React.TouchEvent) => {
+  const handleTouchStart = (e: React.TouchEvent<HTMLElement>) => {
     touchStartX.current = e.touches[0]?.clientX ?? null;
   };
 
-  const handleTouchEnd = (e: React.TouchEvent) => {
+  const handleTouchEnd = (e: React.TouchEvent<HTMLElement>) => {
     if (touchStartX.current === null) return;
-    const deltaX = (e.changedTouches[0]?.clientX ?? 0) - touchStartX.current;
-    if (Math.abs(deltaX) > 42) {
-      if (deltaX < 0) handleNext();
+    const endX = e.changedTouches[0]?.clientX ?? touchStartX.current;
+    const delta = touchStartX.current - endX;
+    if (Math.abs(delta) > 44) {
+      if (delta > 0) handleNext();
       else handlePrev();
     }
     touchStartX.current = null;
@@ -267,7 +221,7 @@ export default function AnimatedHero() {
     <section
       className="hero-fs-stage"
       data-js="ready"
-      aria-label="Miss Kuddy Global Resources Enterprises Ltd Production Journey"
+      aria-label="Miss Kuddy Global Resources Enterprises Ltd Overview"
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
       onKeyDown={handleKeyDown}
@@ -293,8 +247,8 @@ export default function AnimatedHero() {
 
           return (
             <article
-              key={slide.step}
-              id={`fs-journey-slide-${slide.step}`}
+              key={slide.id}
+              id={`fs-journey-slide-${slide.id}`}
               role="tabpanel"
               aria-hidden={!isCenter}
               className={`hero-fs-slide ${posClass}`}
@@ -365,7 +319,7 @@ export default function AnimatedHero() {
                             handleNext();
                           }}
                         >
-                          Next Stage
+                          Next
                         </button>
                       ) : (
                         <a
@@ -373,7 +327,7 @@ export default function AnimatedHero() {
                           className="button hero-fs-btn-glass"
                           tabIndex={isCenter ? 0 : -1}
                         >
-                          Atelier Overview
+                          Overview
                         </a>
                       )}
                     </div>
@@ -388,13 +342,13 @@ export default function AnimatedHero() {
                       }}
                       role="button"
                       tabIndex={isCenter ? 0 : -1}
-                      aria-label={`Preview next stage: ${
+                      aria-label={`Preview next: ${
                         JOURNEY_SLIDES[(idx + 1) % totalSlides].shortLabel
                       }`}
                     >
                       <div className="hero-fs-next-card-head mono">
                         <span>Up next</span>
-                        <span>Stage {JOURNEY_SLIDES[(idx + 1) % totalSlides].step}</span>
+                        <span>{JOURNEY_SLIDES[(idx + 1) % totalSlides].stageTag}</span>
                       </div>
                       <div className="hero-fs-next-card-media">
                         <img
@@ -436,18 +390,18 @@ export default function AnimatedHero() {
             ref={filmstripRef}
             className="hero-fs-steps-scroller"
             role="tablist"
-            aria-label="Production Journey Chapters"
+            aria-label="Atelier highlights"
           >
             {JOURNEY_SLIDES.map((slide, idx) => {
               const active = idx === activeIndex;
               const passed = idx < activeIndex;
               return (
                 <button
-                  key={slide.step}
+                  key={slide.id}
                   type="button"
                   role="tab"
                   aria-selected={active}
-                  aria-controls={`fs-journey-slide-${slide.step}`}
+                  aria-controls={`fs-journey-slide-${slide.id}`}
                   className={`hero-fs-step-card ${active ? "is-active" : ""} ${
                     passed ? "is-passed" : ""
                   }`}
@@ -462,8 +416,8 @@ export default function AnimatedHero() {
                     decoding="async"
                   />
                   <div className="hero-fs-step-card-text">
-                    <span className="mono">Stage {slide.step}</span>
                     <strong>{slide.shortLabel}</strong>
+                    <span className="mono">{slide.telemetryMetric}</span>
                   </div>
                 </button>
               );
@@ -476,7 +430,7 @@ export default function AnimatedHero() {
                 type="button"
                 className="hero-fs-ctrl-btn"
                 onClick={handlePrev}
-                aria-label="Previous chapter"
+                aria-label="Previous slide"
               >
                 Prev
               </button>
@@ -492,16 +446,14 @@ export default function AnimatedHero() {
                 type="button"
                 className="hero-fs-ctrl-btn"
                 onClick={handleNext}
-                aria-label="Next chapter"
+                aria-label="Next slide"
               >
                 Next
               </button>
             </div>
 
             <a href="#about" className="hero-fs-flow-conduit">
-              <span className="mono">
-                {journeyProgressPct}% complete, view atelier
-              </span>
+              <span className="mono">Explore Atelier</span>
             </a>
           </div>
         </div>

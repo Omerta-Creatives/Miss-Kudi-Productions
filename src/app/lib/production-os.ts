@@ -1,3 +1,17 @@
+import {
+  addLocalNotification,
+  enqueueOutboxMutation,
+  FloorNotificationItem,
+  flushSyncOutbox,
+  getCollectionFromIdb,
+  getIdbMeta,
+  getNotificationPreferences,
+  notifyServiceWorkerSignedOut,
+  putCollectionInIdb,
+  setIdbMeta,
+  upsertNotificationInIdb,
+} from "./offline-db";
+
 export type ProductionStage =
   | "01_brief"
   | "02_quotation"
@@ -741,6 +755,7 @@ export function clearCurrentSessionUser(options?: { forgetEmail?: boolean }) {
   if (options?.forgetEmail) {
     localStorage.removeItem(STORAGE_KEYS.REMEMBERED_EMAIL);
   }
+  notifyServiceWorkerSignedOut();
   window.dispatchEvent(new CustomEvent("mkp:session-change", { detail: null }));
 }
 
@@ -845,10 +860,39 @@ export function loadBranches(): FactoryBranch[] {
   }
 }
 
-export function saveBranches(branches: FactoryBranch[]) {
+export interface PersistOptions {
+  skipOutbox?: boolean;
+}
+
+function getActorContext() {
+  const user = getCurrentSessionUser();
+  return {
+    actorEmail: user.email || "system@misskuddy.local",
+    actorName: user.name || "Surulere Station",
+    actorRole: user.accessTier || "staff",
+  };
+}
+
+export function saveBranches(
+  branches: FactoryBranch[],
+  options?: PersistOptions
+) {
   if (typeof window === "undefined") return;
   const cleaned = normalizeBranchesList(branches);
   localStorage.setItem(STORAGE_KEYS.BRANCHES, JSON.stringify(cleaned));
+  void putCollectionInIdb("branches", cleaned);
+  if (!options?.skipOutbox) {
+    const actor = getActorContext();
+    for (const branch of cleaned) {
+      void enqueueOutboxMutation({
+        entityType: "branch",
+        action: "branch.upsert",
+        entityId: branch.id,
+        payload: branch,
+        ...actor,
+      });
+    }
+  }
 }
 
 export interface DraftSizeMatrixPayload {
@@ -862,6 +906,7 @@ export interface DraftSizeMatrixPayload {
 export function saveDraftSizeMatrix(payload: DraftSizeMatrixPayload) {
   if (typeof window === "undefined") return;
   localStorage.setItem(STORAGE_KEYS.DRAFT_SIZE_MATRIX, JSON.stringify(payload));
+  void putCollectionInIdb("draft_size_matrix", payload);
 }
 
 export function loadDraftSizeMatrix(): DraftSizeMatrixPayload | null {
@@ -896,12 +941,67 @@ export function loadOrders(): ProductionOrder[] {
   }
 }
 
-export function saveOrders(orders: ProductionOrder[]) {
+export function saveOrders(
+  orders: ProductionOrder[],
+  options?: PersistOptions
+) {
   if (typeof window === "undefined") return;
+  const previous = loadOrders();
   localStorage.setItem(STORAGE_KEYS.ORDERS, JSON.stringify(orders));
+  void putCollectionInIdb("orders", orders);
+  window.dispatchEvent(new CustomEvent("mkp:data-change"));
+
+  if (!options?.skipOutbox) {
+    const actor = getActorContext();
+    const prevByJob = new Map(previous.map((o) => [o.jobCode, o]));
+
+    for (const ord of orders) {
+      const prev = prevByJob.get(ord.jobCode);
+      const changed = !prev || JSON.stringify(prev) !== JSON.stringify(ord);
+      if (!changed) continue;
+
+      void enqueueOutboxMutation({
+        entityType: "order",
+        action: prev ? "order.update" : "order.create",
+        entityId: ord.jobCode,
+        payload: ord,
+        ...actor,
+      });
+
+      void getNotificationPreferences().then((prefs) => {
+        if (!prev && prefs.newInquiries) {
+          void addLocalNotification({
+            title: `New Production Brief · ${ord.jobCode}`,
+            body: `${ord.company} submitted ${ord.exactQuantity.toLocaleString()} pcs (${ord.garmentCategory}).`,
+            category: "order_intake",
+            priority: "high",
+            url: `/tracker?job=${encodeURIComponent(ord.jobCode)}`,
+            jobCode: ord.jobCode,
+            actorName: actor.actorName,
+            targetTiers: ["superadmin", "admin", "staff"],
+          });
+        } else if (prev && prev.stage !== ord.stage && prefs.stageHandoffs) {
+          const meta = STAGE_METADATA[ord.stage] || STAGE_METADATA["01_brief"];
+          void addLocalNotification({
+            title: `${meta.shortLabel} · ${ord.jobCode}`,
+            body: `${ord.company} (${ord.exactQuantity.toLocaleString()} pcs) moved to ${meta.label}.`,
+            category: "stage_handoff",
+            priority: ord.stage === "05_dispatch" ? "high" : "normal",
+            url: `/tracker?job=${encodeURIComponent(ord.jobCode)}`,
+            jobCode: ord.jobCode,
+            actorName: actor.actorName,
+            targetTiers: ["superadmin", "admin", "staff"],
+          });
+        }
+      });
+    }
+  }
 }
 
-export function upsertOrderIdempotent(order: ProductionOrder): ProductionOrder[] {
+export function upsertOrderIdempotent(
+  order: ProductionOrder,
+  options?: PersistOptions
+): ProductionOrder[] {
   const existing = loadOrders();
   const idx = existing.findIndex(
     (o) => o.offlineId === order.offlineId || o.jobCode === order.jobCode
@@ -912,7 +1012,7 @@ export function upsertOrderIdempotent(order: ProductionOrder): ProductionOrder[]
   } else {
     next = [order, ...existing];
   }
-  saveOrders(next);
+  saveOrders(next, options);
   return next;
 }
 
@@ -935,10 +1035,33 @@ export function loadArtisans(): ArtisanStaff[] {
   }
 }
 
-export function saveArtisans(list: ArtisanStaff[]) {
+export function saveArtisans(
+  list: ArtisanStaff[],
+  options?: PersistOptions
+) {
   if (typeof window === "undefined") return;
+  const previous = loadArtisans();
   const cleaned = list.map((a) => normalizeArtisanRecord(a));
   localStorage.setItem(STORAGE_KEYS.ARTISANS, JSON.stringify(cleaned));
+  void putCollectionInIdb("artisans", cleaned);
+  window.dispatchEvent(new CustomEvent("mkp:data-change"));
+
+  if (!options?.skipOutbox) {
+    const actor = getActorContext();
+    const prevById = new Map(previous.map((a) => [a.id, a]));
+    for (const art of cleaned) {
+      const prev = prevById.get(art.id);
+      if (!prev || JSON.stringify(prev) !== JSON.stringify(art)) {
+        void enqueueOutboxMutation({
+          entityType: "artisan",
+          action: "artisan.upsert",
+          entityId: art.id,
+          payload: art,
+          ...actor,
+        });
+      }
+    }
+  }
 }
 
 export function loadInventory(): FabricInventoryItem[] {
@@ -958,9 +1081,50 @@ export function loadInventory(): FabricInventoryItem[] {
   }
 }
 
-export function saveInventory(list: FabricInventoryItem[]) {
+export function saveInventory(
+  list: FabricInventoryItem[],
+  options?: PersistOptions
+) {
   if (typeof window === "undefined") return;
+  const previous = loadInventory();
   localStorage.setItem(STORAGE_KEYS.INVENTORY, JSON.stringify(list));
+  void putCollectionInIdb("inventory", list);
+  window.dispatchEvent(new CustomEvent("mkp:data-change"));
+
+  if (!options?.skipOutbox) {
+    const actor = getActorContext();
+    const prevBySku = new Map(previous.map((i) => [i.sku, i]));
+    for (const item of list) {
+      const prev = prevBySku.get(item.sku);
+      if (!prev || JSON.stringify(prev) !== JSON.stringify(item)) {
+        void enqueueOutboxMutation({
+          entityType: "inventory",
+          action: "inventory.upsert",
+          entityId: item.sku,
+          payload: item,
+          ...actor,
+        });
+
+        const crossedLowThreshold =
+          item.stockLevel <= item.reorderThreshold &&
+          (!prev || prev.stockLevel > prev.reorderThreshold);
+        if (crossedLowThreshold) {
+          void getNotificationPreferences().then((prefs) => {
+            if (!prefs.lowStockAlerts) return;
+            void addLocalNotification({
+              title: `Low Stock Alert · ${item.sku}`,
+              body: `${item.name} is down to ${item.stockLevel.toLocaleString()} ${item.unit} (reorder threshold: ${item.reorderThreshold.toLocaleString()} ${item.unit}).`,
+              category: "inventory_alert",
+              priority: "high",
+              url: "/workspace?tab=inventory",
+              actorName: actor.actorName,
+              targetTiers: ["superadmin", "admin"],
+            });
+          });
+        }
+      }
+    }
+  }
 }
 
 export function loadPurchaseOrders(): SupplierPurchaseOrder[] {
@@ -977,9 +1141,32 @@ export function loadPurchaseOrders(): SupplierPurchaseOrder[] {
   }
 }
 
-export function savePurchaseOrders(list: SupplierPurchaseOrder[]) {
+export function savePurchaseOrders(
+  list: SupplierPurchaseOrder[],
+  options?: PersistOptions
+) {
   if (typeof window === "undefined") return;
+  const previous = loadPurchaseOrders();
   localStorage.setItem(STORAGE_KEYS.POS, JSON.stringify(list));
+  void putCollectionInIdb("purchase_orders", list);
+  window.dispatchEvent(new CustomEvent("mkp:data-change"));
+
+  if (!options?.skipOutbox) {
+    const actor = getActorContext();
+    const prevByPo = new Map(previous.map((p) => [p.poNumber, p]));
+    for (const po of list) {
+      const prev = prevByPo.get(po.poNumber);
+      if (!prev || JSON.stringify(prev) !== JSON.stringify(po)) {
+        void enqueueOutboxMutation({
+          entityType: "purchase_order",
+          action: "po.upsert",
+          entityId: po.poNumber,
+          payload: po,
+          ...actor,
+        });
+      }
+    }
+  }
 }
 
 export function loadBrandClients(): BrandClientCrm[] {
@@ -996,9 +1183,32 @@ export function loadBrandClients(): BrandClientCrm[] {
   }
 }
 
-export function saveBrandClients(list: BrandClientCrm[]) {
+export function saveBrandClients(
+  list: BrandClientCrm[],
+  options?: PersistOptions
+) {
   if (typeof window === "undefined") return;
+  const previous = loadBrandClients();
   localStorage.setItem(STORAGE_KEYS.CLIENTS, JSON.stringify(list));
+  void putCollectionInIdb("clients", list);
+  window.dispatchEvent(new CustomEvent("mkp:data-change"));
+
+  if (!options?.skipOutbox) {
+    const actor = getActorContext();
+    const prevById = new Map(previous.map((c) => [c.id, c]));
+    for (const client of list) {
+      const prev = prevById.get(client.id);
+      if (!prev || JSON.stringify(prev) !== JSON.stringify(client)) {
+        void enqueueOutboxMutation({
+          entityType: "client",
+          action: "client.upsert",
+          entityId: client.id,
+          payload: client,
+          ...actor,
+        });
+      }
+    }
+  }
 }
 
 export function loadExpenses(): FactoryExpense[] {
@@ -1015,9 +1225,31 @@ export function loadExpenses(): FactoryExpense[] {
   }
 }
 
-export function saveExpenses(list: FactoryExpense[]) {
+export function saveExpenses(
+  list: FactoryExpense[],
+  options?: PersistOptions
+) {
   if (typeof window === "undefined") return;
+  const previous = loadExpenses();
   localStorage.setItem(STORAGE_KEYS.EXPENSES, JSON.stringify(list));
+  void putCollectionInIdb("expenses", list);
+  window.dispatchEvent(new CustomEvent("mkp:data-change"));
+
+  if (!options?.skipOutbox) {
+    const actor = getActorContext();
+    const prevIds = new Set(previous.map((e) => e.id));
+    for (const exp of list) {
+      if (!prevIds.has(exp.id)) {
+        void enqueueOutboxMutation({
+          entityType: "expense",
+          action: "expense.create",
+          entityId: exp.id,
+          payload: exp,
+          ...actor,
+        });
+      }
+    }
+  }
 }
 
 export function loadAuditLogs(): AuditLogEntry[] {
@@ -1034,18 +1266,30 @@ export function loadAuditLogs(): AuditLogEntry[] {
   }
 }
 
-export function appendAuditLog(entry: Omit<AuditLogEntry, "id" | "createdAt">) {
+export function appendAuditLog(
+  entry: Omit<AuditLogEntry, "id" | "createdAt">,
+  options?: PersistOptions
+) {
+  const created: AuditLogEntry = {
+    ...entry,
+    id: `aud-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+    createdAt: new Date().toISOString(),
+  };
   const current = loadAuditLogs();
-  const next: AuditLogEntry[] = [
-    {
-      ...entry,
-      id: `aud-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-      createdAt: new Date().toISOString(),
-    },
-    ...current,
-  ];
+  const next: AuditLogEntry[] = [created, ...current];
   if (typeof window !== "undefined") {
     localStorage.setItem(STORAGE_KEYS.AUDIT, JSON.stringify(next));
+    void putCollectionInIdb("audit_logs", next);
+    if (!options?.skipOutbox) {
+      const actor = getActorContext();
+      void enqueueOutboxMutation({
+        entityType: "audit_log",
+        action: "audit.append",
+        entityId: created.id,
+        payload: created,
+        ...actor,
+      });
+    }
   }
   return next;
 }
@@ -1064,10 +1308,48 @@ export function loadInvoices(): ClientInvoice[] {
   }
 }
 
-export function saveInvoices(list: ClientInvoice[]) {
+export function saveInvoices(
+  list: ClientInvoice[],
+  options?: PersistOptions
+) {
   if (typeof window === "undefined") return;
+  const previous = loadInvoices();
   localStorage.setItem(STORAGE_KEYS.INVOICES, JSON.stringify(list));
+  void putCollectionInIdb("invoices", list);
   window.dispatchEvent(new CustomEvent("mkp:billing-change"));
+
+  if (!options?.skipOutbox) {
+    const actor = getActorContext();
+    const prevById = new Map(previous.map((i) => [i.id, i]));
+    for (const inv of list) {
+      const prev = prevById.get(inv.id);
+      if (!prev || JSON.stringify(prev) !== JSON.stringify(inv)) {
+        void enqueueOutboxMutation({
+          entityType: "invoice",
+          action: prev ? "invoice.update" : "invoice.create",
+          entityId: inv.id,
+          payload: inv,
+          ...actor,
+        });
+
+        if (!prev) {
+          void getNotificationPreferences().then((prefs) => {
+            if (!prefs.billingEvents) return;
+            void addLocalNotification({
+              title: `Invoice Issued · ${inv.invoiceNumber}`,
+              body: `₦${inv.totalAmountNgn.toLocaleString()} billed to ${inv.clientName}${inv.jobCode ? ` (${inv.jobCode})` : ""}.`,
+              category: "billing_settlement",
+              priority: "normal",
+              url: "/workspace?tab=invoicing",
+              jobCode: inv.jobCode,
+              actorName: actor.actorName,
+              targetTiers: ["superadmin", "admin"],
+            });
+          });
+        }
+      }
+    }
+  }
 }
 
 export function loadReceipts(): PaymentReceipt[] {
@@ -1084,10 +1366,350 @@ export function loadReceipts(): PaymentReceipt[] {
   }
 }
 
-export function saveReceipts(list: PaymentReceipt[]) {
+export function saveReceipts(
+  list: PaymentReceipt[],
+  options?: PersistOptions
+) {
   if (typeof window === "undefined") return;
+  const previous = loadReceipts();
   localStorage.setItem(STORAGE_KEYS.RECEIPTS, JSON.stringify(list));
+  void putCollectionInIdb("receipts", list);
   window.dispatchEvent(new CustomEvent("mkp:billing-change"));
+
+  if (!options?.skipOutbox) {
+    const actor = getActorContext();
+    const prevIds = new Set(previous.map((r) => r.id));
+    for (const rcp of list) {
+      if (!prevIds.has(rcp.id)) {
+        void enqueueOutboxMutation({
+          entityType: "receipt",
+          action: "receipt.create",
+          entityId: rcp.id,
+          payload: rcp,
+          ...actor,
+        });
+
+        void getNotificationPreferences().then((prefs) => {
+          if (!prefs.billingEvents) return;
+          void addLocalNotification({
+            title: `Payment Verified · ${rcp.receiptNumber}`,
+            body: `₦${rcp.amountPaidNgn.toLocaleString()} received from ${rcp.clientName} against ${rcp.invoiceNumber}.`,
+            category: "billing_settlement",
+            priority: "high",
+            url: "/workspace?tab=invoicing",
+            jobCode: rcp.jobCode,
+            actorName: actor.actorName,
+            targetTiers: ["superadmin", "admin"],
+          });
+        });
+      }
+    }
+  }
+}
+
+function mergeByKey<T>(
+  localItems: T[],
+  incomingItems: T[],
+  keyFn: (item: T) => string,
+  timeFn?: (item: T) => string | undefined
+): T[] {
+  const map = new Map<string, T>();
+  for (const item of localItems) {
+    if (!item) continue;
+    map.set(keyFn(item), item);
+  }
+  for (const inc of incomingItems) {
+    if (!inc) continue;
+    const key = keyFn(inc);
+    const existing = map.get(key);
+    if (!existing || !timeFn) {
+      map.set(key, inc);
+      continue;
+    }
+    const existingTs = timeFn(existing) || "";
+    const incTs = timeFn(inc) || "";
+    if (!existingTs || incTs >= existingTs) {
+      map.set(key, inc);
+    }
+  }
+  return Array.from(map.values());
+}
+
+/**
+ * Hydrates local console state from IndexedDB and synchronizes with `/api/sync`
+ * when authenticated and online.
+ */
+export async function hydrateAndSyncOfflineStore(options?: {
+  pullRemote?: boolean;
+}): Promise<{ synced: boolean; pulledNotifications: number }> {
+  if (typeof window === "undefined") {
+    return { synced: false, pulledNotifications: 0 };
+  }
+
+  // 1. Hydrate/seed collections bidirectionally between IndexedDB and localStorage
+  const [
+    idbOrders,
+    idbArtisans,
+    idbBranches,
+    idbInventory,
+    idbPos,
+    idbClients,
+    idbExpenses,
+    idbInvoices,
+    idbReceipts,
+    idbAudit,
+  ] = await Promise.all([
+    getCollectionFromIdb<ProductionOrder[]>("orders"),
+    getCollectionFromIdb<ArtisanStaff[]>("artisans"),
+    getCollectionFromIdb<FactoryBranch[]>("branches"),
+    getCollectionFromIdb<FabricInventoryItem[]>("inventory"),
+    getCollectionFromIdb<SupplierPurchaseOrder[]>("purchase_orders"),
+    getCollectionFromIdb<BrandClientCrm[]>("clients"),
+    getCollectionFromIdb<FactoryExpense[]>("expenses"),
+    getCollectionFromIdb<ClientInvoice[]>("invoices"),
+    getCollectionFromIdb<PaymentReceipt[]>("receipts"),
+    getCollectionFromIdb<AuditLogEntry[]>("audit_logs"),
+  ]);
+
+  const localOrders = loadOrders();
+  if (Array.isArray(idbOrders) && idbOrders.length > 0) {
+    const merged = mergeByKey(
+      localOrders,
+      idbOrders,
+      (o) => o.jobCode || o.offlineId || o.id,
+      (o) => o.updatedAt || o.createdAt
+    ).sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
+    localStorage.setItem(STORAGE_KEYS.ORDERS, JSON.stringify(merged));
+    await putCollectionInIdb("orders", merged);
+  } else {
+    await putCollectionInIdb("orders", localOrders);
+  }
+
+  const localArtisans = loadArtisans();
+  if (Array.isArray(idbArtisans) && idbArtisans.length > 0) {
+    const merged = mergeByKey(localArtisans, idbArtisans, (a) => a.id).map((a) =>
+      normalizeArtisanRecord(a)
+    );
+    localStorage.setItem(STORAGE_KEYS.ARTISANS, JSON.stringify(merged));
+    await putCollectionInIdb("artisans", merged);
+  } else {
+    await putCollectionInIdb("artisans", localArtisans);
+  }
+
+  const localBranches = loadBranches();
+  if (Array.isArray(idbBranches) && idbBranches.length > 0) {
+    const merged = normalizeBranchesList(
+      mergeByKey(localBranches, idbBranches, (b) => b.id)
+    );
+    localStorage.setItem(STORAGE_KEYS.BRANCHES, JSON.stringify(merged));
+    await putCollectionInIdb("branches", merged);
+  } else {
+    await putCollectionInIdb("branches", localBranches);
+  }
+
+  const localInv = loadInventory();
+  if (Array.isArray(idbInventory) && idbInventory.length > 0) {
+    const merged = mergeByKey(
+      localInv,
+      idbInventory,
+      (i) => i.sku || i.id,
+      (i) => i.updatedAt
+    );
+    localStorage.setItem(STORAGE_KEYS.INVENTORY, JSON.stringify(merged));
+    await putCollectionInIdb("inventory", merged);
+  } else {
+    await putCollectionInIdb("inventory", localInv);
+  }
+
+  const localPos = loadPurchaseOrders();
+  if (Array.isArray(idbPos) && idbPos.length > 0) {
+    const merged = mergeByKey(localPos, idbPos, (p) => p.poNumber || p.id);
+    localStorage.setItem(STORAGE_KEYS.POS, JSON.stringify(merged));
+    await putCollectionInIdb("purchase_orders", merged);
+  } else {
+    await putCollectionInIdb("purchase_orders", localPos);
+  }
+
+  const localClients = loadBrandClients();
+  if (Array.isArray(idbClients) && idbClients.length > 0) {
+    const merged = mergeByKey(localClients, idbClients, (c) => c.id);
+    localStorage.setItem(STORAGE_KEYS.CLIENTS, JSON.stringify(merged));
+    await putCollectionInIdb("clients", merged);
+  } else {
+    await putCollectionInIdb("clients", localClients);
+  }
+
+  const localExp = loadExpenses();
+  if (Array.isArray(idbExpenses) && idbExpenses.length > 0) {
+    const merged = mergeByKey(localExp, idbExpenses, (e) => e.id).sort((a, b) =>
+      (b.createdAt || "").localeCompare(a.createdAt || "")
+    );
+    localStorage.setItem(STORAGE_KEYS.EXPENSES, JSON.stringify(merged));
+    await putCollectionInIdb("expenses", merged);
+  } else {
+    await putCollectionInIdb("expenses", localExp);
+  }
+
+  const localInvoices = loadInvoices();
+  if (Array.isArray(idbInvoices) && idbInvoices.length > 0) {
+    const merged = mergeByKey(
+      localInvoices,
+      idbInvoices,
+      (i) => i.id,
+      (i) => i.updatedAt || i.createdAt
+    ).sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
+    localStorage.setItem(STORAGE_KEYS.INVOICES, JSON.stringify(merged));
+    await putCollectionInIdb("invoices", merged);
+  } else {
+    await putCollectionInIdb("invoices", localInvoices);
+  }
+
+  const localReceipts = loadReceipts();
+  if (Array.isArray(idbReceipts) && idbReceipts.length > 0) {
+    const merged = mergeByKey(localReceipts, idbReceipts, (r) => r.id).sort(
+      (a, b) => (b.paidAt || "").localeCompare(a.paidAt || "")
+    );
+    localStorage.setItem(STORAGE_KEYS.RECEIPTS, JSON.stringify(merged));
+    await putCollectionInIdb("receipts", merged);
+  } else {
+    await putCollectionInIdb("receipts", localReceipts);
+  }
+
+  const localAudit = loadAuditLogs();
+  if (Array.isArray(idbAudit) && idbAudit.length > 0) {
+    const merged = mergeByKey(localAudit, idbAudit, (a) => a.id)
+      .sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""))
+      .slice(0, 250);
+    localStorage.setItem(STORAGE_KEYS.AUDIT, JSON.stringify(merged));
+    await putCollectionInIdb("audit_logs", merged);
+  } else {
+    await putCollectionInIdb("audit_logs", localAudit);
+  }
+
+  window.dispatchEvent(new CustomEvent("mkp:idb-hydrated"));
+  window.dispatchEvent(new CustomEvent("mkp:data-change"));
+
+  if (!isSessionAuthenticated() || !navigator.onLine) {
+    return { synced: false, pulledNotifications: 0 };
+  }
+
+  // 2. Flush queued offline mutations first so local edits win before pulling remote snapshot
+  await flushSyncOutbox();
+
+  if (options?.pullRemote === false) {
+    return { synced: true, pulledNotifications: 0 };
+  }
+
+  // 3. Pull remote snapshot & notifications from /api/sync
+  try {
+    const since = (await getIdbMeta<string>("lastSyncedAt")) || "";
+    const res = await fetch(
+      `/api/sync${since ? `?since=${encodeURIComponent(since)}` : ""}`,
+      { cache: "no-store" }
+    );
+    if (!res.ok) {
+      return { synced: false, pulledNotifications: 0 };
+    }
+    const snapshot = await res.json();
+    if (!snapshot?.ok) {
+      return { synced: false, pulledNotifications: 0 };
+    }
+
+    if (Array.isArray(snapshot.orders) && snapshot.orders.length > 0) {
+      const merged = mergeByKey(
+        loadOrders(),
+        snapshot.orders as ProductionOrder[],
+        (o) => o.jobCode || o.offlineId || o.id,
+        (o) => o.updatedAt || o.createdAt
+      ).sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
+      saveOrders(merged, { skipOutbox: true });
+    }
+
+    if (Array.isArray(snapshot.branches) && snapshot.branches.length > 0) {
+      saveBranches(snapshot.branches as FactoryBranch[], { skipOutbox: true });
+    }
+
+    if (Array.isArray(snapshot.artisans) && snapshot.artisans.length > 0) {
+      const merged = mergeByKey(
+        loadArtisans(),
+        snapshot.artisans as ArtisanStaff[],
+        (a) => a.id
+      );
+      saveArtisans(merged, { skipOutbox: true });
+    }
+
+    if (Array.isArray(snapshot.inventory) && snapshot.inventory.length > 0) {
+      const merged = mergeByKey(
+        loadInventory(),
+        snapshot.inventory as FabricInventoryItem[],
+        (i) => i.sku || i.id,
+        (i) => i.updatedAt
+      );
+      saveInventory(merged, { skipOutbox: true });
+    }
+
+    if (
+      Array.isArray(snapshot.purchaseOrders) &&
+      snapshot.purchaseOrders.length > 0
+    ) {
+      const merged = mergeByKey(
+        loadPurchaseOrders(),
+        snapshot.purchaseOrders as SupplierPurchaseOrder[],
+        (p) => p.poNumber || p.id
+      );
+      savePurchaseOrders(merged, { skipOutbox: true });
+    }
+
+    if (Array.isArray(snapshot.expenses) && snapshot.expenses.length > 0) {
+      const merged = mergeByKey(
+        loadExpenses(),
+        snapshot.expenses as FactoryExpense[],
+        (e) => e.id
+      ).sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
+      saveExpenses(merged, { skipOutbox: true });
+    }
+
+    if (Array.isArray(snapshot.invoices) && snapshot.invoices.length > 0) {
+      const merged = mergeByKey(
+        loadInvoices(),
+        snapshot.invoices as ClientInvoice[],
+        (i) => i.id,
+        (i) => i.updatedAt || i.createdAt
+      ).sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
+      saveInvoices(merged, { skipOutbox: true });
+    }
+
+    if (Array.isArray(snapshot.receipts) && snapshot.receipts.length > 0) {
+      const merged = mergeByKey(
+        loadReceipts(),
+        snapshot.receipts as PaymentReceipt[],
+        (r) => r.id
+      ).sort((a, b) => (b.paidAt || "").localeCompare(a.paidAt || ""));
+      saveReceipts(merged, { skipOutbox: true });
+    }
+
+    let pulledNotifications = 0;
+    if (
+      Array.isArray(snapshot.notifications) &&
+      snapshot.notifications.length > 0
+    ) {
+      for (const n of snapshot.notifications as FloorNotificationItem[]) {
+        await upsertNotificationInIdb(n);
+        pulledNotifications += 1;
+      }
+    }
+
+    if (snapshot.serverTimestamp) {
+      await setIdbMeta("lastSyncedAt", snapshot.serverTimestamp);
+    }
+
+    window.dispatchEvent(new CustomEvent("mkp:idb-hydrated"));
+    window.dispatchEvent(new CustomEvent("mkp:billing-change"));
+    window.dispatchEvent(new CustomEvent("mkp:data-change"));
+    return { synced: true, pulledNotifications };
+  } catch {
+    return { synced: false, pulledNotifications: 0 };
+  }
 }
 
 export function computeInvoiceTotals(

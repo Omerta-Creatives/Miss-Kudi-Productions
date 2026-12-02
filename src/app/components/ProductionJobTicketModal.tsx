@@ -131,7 +131,7 @@ export function ProductionJobTicketModal({
           </div>
           <div style={{ textAlign: "right" }}>
             <span className="mkp-badge mkp-badge-olive">
-              Stage {stageMeta.stepNumber}: {stageMeta.shortLabel}
+              {stageMeta.shortLabel}
             </span>
             <div
               className="mono"

@@ -20,7 +20,7 @@ export default function Home() {
           <div className="taste-manifesto-index">
             <span className="taste-index-rule" />
             <span className="mono mkp-muted-text" style={{ fontSize: 12 }}>
-              Surulere, Lagos, est. 2018
+              Kilo, Surulere, Lagos
             </span>
           </div>
 
@@ -28,47 +28,43 @@ export default function Home() {
             <h2>
               Built for brands.
               <br />
-              Ready for the next run.
+              Ready for your next run.
             </h2>
             <div className="taste-hairline-ledger" style={{ marginTop: 32 }}>
               <div className="taste-ledger-cell">
-                <span className="ticket-label">Monthly capacity</span>
-                <strong className="mono">35,500+ Pcs</strong>
-                <small>1, Alawode St, Kilo, Surulere</small>
+                <span className="ticket-label">Location</span>
+                <strong className="mono">Surulere, Lagos</strong>
+                <small>1, Alawode Street, Kilo</small>
               </div>
               <div className="taste-ledger-cell">
-                <span className="ticket-label">Quality benchmark</span>
-                <strong className="mono">99.4% Yield</strong>
-                <small>AQL 2.5 36-point inspection</small>
+                <span className="ticket-label">Minimum order</span>
+                <strong className="mono">50+ Pieces</strong>
+                <small>Graded XS to XXL</small>
               </div>
               <div className="taste-ledger-cell">
-                <span className="ticket-label">MOQ flexibility</span>
-                <strong className="mono">50 to 5,000+</strong>
-                <small>Units per style (XS to XXL)</small>
+                <span className="ticket-label">Turnaround</span>
+                <strong className="mono">3 to 5 Weeks</strong>
+                <small>Sample to packed cartons</small>
               </div>
             </div>
           </div>
 
           <div className="intro-body">
             <p>
-              Miss Kuddy Global Resources Enterprises Ltd is an industrial garment manufacturing
-              partner at 1, Alawode Street, Kilo, Surulere, Lagos, Nigeria, built for emerging and
-              established fashion labels that demand consistent stitching, accurate grading, and
-              predictable delivery windows.
+              Miss Kuddy Global Resources Enterprises Ltd is a garment manufacturing partner at 1,
+              Alawode Street, Kilo, Surulere, Lagos, built for fashion labels and corporate buyers
+              who want clean stitching, accurate sizing, and reliable delivery.
             </p>
             <p>
-              Every production order is assigned a dedicated{" "}
-              <strong>Pattern Designer</strong>, <strong>Cutting Master</strong>,{" "}
-              <strong>Master Tailor Lead</strong>, and{" "}
-              <strong>Quality Control Inspector</strong>, with a printable Production Job Ticket
-              generated at intake.
+              From pattern drafting and sampling to bulk sewing, pressing, and packaging, your
+              order stays under one roof with clear updates from start to finish.
             </p>
             <div style={{ display: "flex", gap: 24, flexWrap: "wrap", marginTop: 12 }}>
               <Link className="underlined-link" href="/about">
-                Explore Surulere Facility
+                About Our Atelier
               </Link>
               <Link className="underlined-link" href="/quote">
-                Calculate MOQ Quote
+                Request a Quote
               </Link>
             </div>
           </div>
@@ -79,14 +75,14 @@ export default function Home() {
         <div className="section-heading">
           <div>
             <h2>
-              Manufacturing that
+              Simple, reliable
               <br />
-              moves your brand forward.
+              garment production.
             </h2>
           </div>
           <p>
-            End-to-end garment production shaped around your technical packs, fabric
-            specifications and retail launch calendar.
+            Cut-and-sew manufacturing, pattern making, private-label branding, and finishing shaped
+            around your collection.
           </p>
         </div>
 
@@ -96,7 +92,7 @@ export default function Home() {
             return (
               <article
                 className={`taste-bento-card ${isWide ? "bento-span-7 bento-horizontal" : "bento-span-5"}`}
-                key={service.number}
+                key={service.id}
               >
                 <figure className="taste-bento-figure">
                   <img
@@ -109,7 +105,6 @@ export default function Home() {
                     decoding="async"
                     className="taste-bento-img"
                   />
-                  <span className="service-number mono">{service.number}</span>
                   <span className="service-moq-pill mono">{service.moqLabel}</span>
                 </figure>
                 <div className="taste-bento-body">
@@ -123,7 +118,7 @@ export default function Home() {
                   </ul>
                   <div className="taste-bento-footer mono">
                     <span>{service.leadTimeLabel}</span>
-                    <Link href="/quote">Configure Run</Link>
+                    <Link href="/quote">Get Quote</Link>
                   </div>
                 </div>
               </article>
@@ -142,11 +137,10 @@ export default function Home() {
           }}
         >
           <p className="capability-note" style={{ margin: 0 }}>
-            Service scope, minimum quantities and timelines are confirmed for each garment and
-            order.
+            Quantities, fabrics, and timelines are tailored to each order.
           </p>
           <Link href="/services" className="button button-dark">
-            Explore Capabilities
+            View Services
           </Link>
         </div>
       </section>
@@ -155,21 +149,19 @@ export default function Home() {
         <div className="section-heading">
           <div>
             <h2>
-              Engineered for every
+              Made for every
               <br />
-              silhouette &amp; fabric weight.
+              garment category.
             </h2>
           </div>
           <p>
-            From 480 GSM heavyweight streetwear fleece to delicate bias-cut silk resortwear and
-            structured suiting.
+            Heavyweight jersey, structured tailoring, fluid resortwear, and durable uniforms.
           </p>
         </div>
 
         <div className="taste-spec-index-ledger">
-          {garmentCategories.map((cat, idx) => (
+          {garmentCategories.map((cat) => (
             <article key={cat.title} className="taste-spec-row">
-              <span className="taste-spec-num mono">Item 0{idx + 1}</span>
               <div className="taste-spec-title-col">
                 <h3>{cat.title}</h3>
                 <span className="taste-spec-tag mono">{cat.tag}</span>
@@ -202,31 +194,26 @@ export default function Home() {
             <h2>
               From your brief
               <br />
-              to bulk production.
+              to finished garments.
             </h2>
             <p>
-              A transparent 5-stage pipeline connects our Pattern Studio, Cutting Tables, Sewing
-              Lines and Quality Control Bays with milestone sign-offs for your brand.
+              Clear milestones connect pattern making, cutting, sewing, inspection, and delivery.
             </p>
           </div>
           <div className="taste-blueprint-steps">
-            {steps.map(([number, title, copy]) => (
-              <article className="taste-blueprint-step" key={number}>
+            {steps.map(([id, title, copy]) => (
+              <article className="taste-blueprint-step" key={id}>
                 <h3>{title}</h3>
-                <div className="taste-blueprint-top mono">
-                  <span>Stage {number}</span>
-                  <span>AQL 2.5 gate</span>
-                </div>
                 <p>{copy}</p>
               </article>
             ))}
           </div>
           <div style={{ marginTop: 42, display: "flex", gap: 16, flexWrap: "wrap" }}>
             <Link className="button button-light" href="/process">
-              5-Stage Workflow
+              How We Work
             </Link>
             <Link className="button button-dark" href="/quote">
-              Configure Quote
+              Request Quote
             </Link>
           </div>
         </div>
@@ -239,14 +226,14 @@ export default function Home() {
         <div className="section-heading">
           <div>
             <h2>
-              Three specialized divisions.
+              Everything under one roof
               <br />
-              Under one roof in Surulere.
+              in Surulere, Lagos.
             </h2>
           </div>
           <p>
-            Integrated pattern development, bulk cut-and-sew lines and AQL 2.5 export finishing at
-            1, Alawode Street, Kilo, Surulere, Lagos.
+            Pattern drafting, bulk sewing, and steam finishing at 1, Alawode Street, Kilo,
+            Surulere.
           </p>
         </div>
 
@@ -286,7 +273,7 @@ export default function Home() {
 
           <div className="taste-plant-secondary-stack">
             {secondaryPlants.map((plant) => (
-              <article key={plant.code} className="taste-plant-secondary-card">
+              <article key={plant.name} className="taste-plant-secondary-card">
                 <figure className="taste-plant-secondary-figure">
                   <img
                     src={plant.image}
@@ -317,9 +304,7 @@ export default function Home() {
         <div className="home-conversion-grid">
           <div className="home-faq-column">
             <h2 style={{ marginTop: 0, marginBottom: 14 }}>
-              Questions before your
-              <br />
-              production run.
+              Common questions.
             </h2>
             <p
               style={{
@@ -329,8 +314,8 @@ export default function Home() {
                 marginBottom: 24,
               }}
             >
-              Whether you are producing a 50-piece debut capsule or a 5,000-unit retail restock,
-              our merchandising and pattern studios guide every step.
+              From 50-piece capsule runs to recurring bulk restocks, our team walks with you at
+              every step.
             </p>
 
             <div className="faq-accordion-stack">
@@ -354,47 +339,46 @@ export default function Home() {
             <figure className="home-quote-cta-figure">
               <img
                 src="/images/lagos-atelier-lookbook.jpg"
-                alt="Surulere fashion atelier showroom with olive linen blazers and resortwear on brass rail"
+                alt="Surulere atelier showroom with tailored blazers and resortwear"
                 width={720}
                 height={420}
                 loading="lazy"
                 decoding="async"
               />
               <div className="home-quote-cta-badges mono">
-                <span>Instant pro-forma quote</span>
-                <span>MOQ 50 to 5,000+ pcs</span>
+                <span>Instant estimate</span>
+                <span>MOQ 50+ pcs</span>
               </div>
             </figure>
 
             <div className="home-quote-cta-body">
-              <h3>Ready to cost your collection &amp; generate a Job Ticket?</h3>
+              <h3>Ready to price your production run?</h3>
               <p>
-                Use our interactive Quote Calculator to configure your garment category, exact unit
-                volume, and XS to XXL size breakdown. Receive an instant pro-forma estimate, fabric
-                yardage requirement, and printable Factory Job Ticket.
+                Select your garment type, quantity, and XS to XXL size ratio to get an instant
+                estimate and printable Job Ticket.
               </p>
 
               <div className="home-quote-cta-perks mono">
                 <div>
-                  <span>Volume discounts</span>
-                  <strong>3% to 18% B2B Tier</strong>
+                  <span>Volume pricing</span>
+                  <strong>Up to 18% off</strong>
                 </div>
                 <div>
-                  <span>Turnaround</span>
+                  <span>Lead time</span>
                   <strong>3 to 5 Weeks</strong>
                 </div>
                 <div>
-                  <span>Quality standard</span>
-                  <strong>AQL 2.5 Verified</strong>
+                  <span>Direct desk</span>
+                  <strong>08183477399</strong>
                 </div>
               </div>
 
               <div className="home-quote-cta-actions">
                 <Link className="button button-dark" href="/quote">
-                  Open Quote Studio
+                  Request Quote
                 </Link>
                 <Link className="button button-light" href="/size-charts">
-                  Size Calculator
+                  Size Guide
                 </Link>
               </div>
             </div>

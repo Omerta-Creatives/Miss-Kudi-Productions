@@ -156,10 +156,14 @@ export default function RoleDashboardPage() {
     window.addEventListener("mkp:session-change", syncDashboard);
     window.addEventListener("mkp:branch-change", syncDashboard);
     window.addEventListener("mkp:billing-change", syncDashboard);
+    window.addEventListener("mkp:idb-hydrated", syncDashboard);
+    window.addEventListener("mkp:data-change", syncDashboard);
     return () => {
       window.removeEventListener("mkp:session-change", syncDashboard);
       window.removeEventListener("mkp:branch-change", syncDashboard);
       window.removeEventListener("mkp:billing-change", syncDashboard);
+      window.removeEventListener("mkp:idb-hydrated", syncDashboard);
+      window.removeEventListener("mkp:data-change", syncDashboard);
     };
   }, []);
 
