@@ -1,5 +1,6 @@
 import {
   addLocalNotification,
+  clearOfflineVaultOnSignOut,
   enqueueOutboxMutation,
   FloorNotificationItem,
   flushSyncOutbox,
@@ -753,9 +754,23 @@ export function clearCurrentSessionUser(options?: { forgetEmail?: boolean }) {
   sessionStorage.removeItem(STORAGE_KEYS.SESSION_META);
   localStorage.removeItem(STORAGE_KEYS.CURRENT_USER);
   localStorage.removeItem(STORAGE_KEYS.SESSION_META);
+  localStorage.removeItem(STORAGE_KEYS.PASSWORD_VAULT);
+  localStorage.removeItem(STORAGE_KEYS.ORDERS);
+  localStorage.removeItem(STORAGE_KEYS.ARTISANS);
+  localStorage.removeItem(STORAGE_KEYS.BRANCHES);
+  localStorage.removeItem(STORAGE_KEYS.INVENTORY);
+  localStorage.removeItem(STORAGE_KEYS.POS);
+  localStorage.removeItem(STORAGE_KEYS.CLIENTS);
+  localStorage.removeItem(STORAGE_KEYS.EXPENSES);
+  localStorage.removeItem(STORAGE_KEYS.INVOICES);
+  localStorage.removeItem(STORAGE_KEYS.RECEIPTS);
+  localStorage.removeItem(STORAGE_KEYS.AUDIT);
+  localStorage.removeItem(STORAGE_KEYS.DRAFT_SIZE_MATRIX);
+  localStorage.removeItem(STORAGE_KEYS.ACTIVE_BRANCH);
   if (options?.forgetEmail) {
     localStorage.removeItem(STORAGE_KEYS.REMEMBERED_EMAIL);
   }
+  void clearOfflineVaultOnSignOut();
   notifyServiceWorkerSignedOut();
   window.dispatchEvent(new CustomEvent("mkp:session-change", { detail: null }));
 }
@@ -782,20 +797,16 @@ export function setRememberedEmail(email: string, remember: boolean) {
 }
 
 export function loadLocalPasswordHashes(): Record<string, string> {
-  if (typeof window === "undefined") return {};
-  try {
-    const raw = localStorage.getItem(STORAGE_KEYS.PASSWORD_VAULT);
-    return raw ? JSON.parse(raw) : {};
-  } catch {
-    return {};
+  if (typeof window !== "undefined") {
+    localStorage.removeItem(STORAGE_KEYS.PASSWORD_VAULT);
   }
+  return {};
 }
 
-export function saveLocalPasswordHash(email: string, passwordHash: string) {
-  if (typeof window === "undefined" || !email || !passwordHash) return;
-  const current = loadLocalPasswordHashes();
-  current[email.trim().toLowerCase()] = passwordHash;
-  localStorage.setItem(STORAGE_KEYS.PASSWORD_VAULT, JSON.stringify(current));
+export function saveLocalPasswordHash(_email: string, _passwordHash: string) {
+  if (typeof window !== "undefined") {
+    localStorage.removeItem(STORAGE_KEYS.PASSWORD_VAULT);
+  }
 }
 
 export function isSuperAdminUser(user?: ArtisanStaff | null): boolean {

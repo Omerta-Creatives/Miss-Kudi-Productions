@@ -1048,8 +1048,8 @@
 
 .hero-fs-main-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
-  gap: var(--space-xl-s);
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 680px;
   align-items: end;
 }
 
@@ -1235,16 +1235,18 @@
 .hero-fs-step-card {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-xs);
-  padding: var(--space-2xs) var(--space-sm);
-  border-radius: var(--radius-control);
+  min-height: 36px;
+  padding: 0 var(--space-sm);
+  border-radius: var(--radius-pill);
   border: var(--rule-hair) solid var(--color-console-rule);
-  background: var(--color-console);
+  background: transparent;
   color: var(--color-console-muted);
+  font-family: var(--font-body);
+  font-size: var(--text-xs);
+  font-weight: 500;
   cursor: pointer;
-  text-align: left;
   white-space: nowrap;
-  transition: border-color var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+  transition: border-color var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
 }
 
 .hero-fs-step-card.active,
@@ -1253,32 +1255,6 @@
   background: var(--color-console-3);
   color: var(--color-console-ink);
   border-color: var(--color-gold-bright);
-}
-
-.hero-fs-step-card img {
-  width: 36px;
-  height: 28px;
-  border-radius: var(--radius-control);
-  object-fit: cover;
-  background: var(--color-console-3);
-  color: var(--color-console-ink);
-  flex-shrink: 0;
-}
-
-.hero-fs-step-card-text {
-  display: flex;
-  flex-direction: column;
-}
-
-.hero-fs-step-card-text span {
-  font-family: var(--font-body);
-  font-size: var(--text-xs);
-  color: var(--color-console-muted);
-}
-
-.hero-fs-step-card-text strong {
-  font-size: var(--text-xs);
-  color: var(--color-console-ink);
 }
 
 .hero-fs-flow-conduit {

@@ -8,6 +8,7 @@ import {
   guardSameOriginMutation,
   hashPassword,
   requireAuthenticatedSession,
+  validatePasswordStrength,
 } from "../../../lib/auth-server";
 import {
   ArtisanRole,
@@ -27,6 +28,61 @@ import {
   enforceRequestRateLimit,
   RATE_LIMIT_PROFILES,
 } from "../../../lib/rate-limit";
+
+const VALID_TIERS: UserAccessTier[] = ["superadmin", "admin", "staff"];
+const VALID_ROLES: ArtisanRole[] = [
+  "pattern_designer",
+  "cutting_master",
+  "tailor",
+  "quality_control",
+  "production_manager",
+];
+
+async function lookupExistingTargetTier(params: {
+  id?: string;
+  email?: string;
+}): Promise<{ exists: boolean; accessTier: UserAccessTier | null; email: string | null }> {
+  const cleanId = (params.id || "").trim();
+  const cleanEmail = (params.email || "").trim().toLowerCase();
+
+  if (getDatabaseConnectionString()) {
+    try {
+      const { rows } = await executeSqlQuery<{
+        access_tier: string;
+        email: string;
+      }>(
+        `SELECT access_tier, email
+         FROM staff_users
+         WHERE ($1 <> '' AND id = $1) OR ($2 <> '' AND LOWER(email) = $2)
+         LIMIT 1`,
+        [cleanId, cleanEmail]
+      );
+      if (rows.length > 0) {
+        return {
+          exists: true,
+          accessTier: (rows[0].access_tier as UserAccessTier) || "staff",
+          email: String(rows[0].email).toLowerCase(),
+        };
+      }
+    } catch {
+      // Fallback to seeded roster check
+    }
+  }
+
+  const seeded = INITIAL_ARTISANS.find(
+    (a) =>
+      (cleanId && a.id === cleanId) ||
+      (cleanEmail && a.email.toLowerCase() === cleanEmail)
+  );
+  if (seeded) {
+    return {
+      exists: true,
+      accessTier: seeded.accessTier,
+      email: seeded.email.toLowerCase(),
+    };
+  }
+  return { exists: false, accessTier: null, email: cleanEmail || null };
+}
 
 export async function GET(request: NextRequest) {
   const rateCheck = enforceRequestRateLimit(
@@ -97,12 +153,12 @@ export async function GET(request: NextRequest) {
       }),
       rateCheck.result
     );
-  } catch (err: any) {
+  } catch {
     return attachRateLimitHeaders(
       NextResponse.json(
         {
           ok: false,
-          error: err?.message || "Failed to load team accounts.",
+          error: "Failed to load team accounts.",
           users: INITIAL_ARTISANS,
         },
         { status: 200 }
@@ -135,8 +191,8 @@ export async function POST(request: Request) {
       name,
       email,
       password,
-      accessTier = "staff",
-      role = "tailor",
+      accessTier: rawTier = "staff",
+      role: rawRole = "tailor",
       branchId = SURULERE_BRANCH_ID,
       branchName = SURULERE_BRANCH_NAME,
       specialty = "Garment Production Specialist",
@@ -146,8 +202,14 @@ export async function POST(request: Request) {
       qcPassRate = 99.0,
       shiftStatus = "CLOCKED_IN",
       status = "Active on Floor",
-      actor = auth.session.name,
     } = body;
+
+    const accessTier: UserAccessTier = VALID_TIERS.includes(rawTier)
+      ? rawTier
+      : "staff";
+    const role: ArtisanRole = VALID_ROLES.includes(rawRole)
+      ? rawRole
+      : "tailor";
 
     if (
       accessTier === "superadmin" &&
@@ -165,24 +227,59 @@ export async function POST(request: Request) {
       );
     }
 
-    if (!name || !email) {
+    const cleanName = String(name || "").trim();
+    const cleanEmail = String(email || "").trim().toLowerCase();
+    if (!cleanName || !cleanEmail || !cleanEmail.includes("@")) {
       return attachRateLimitHeaders(
         NextResponse.json(
-          { ok: false, error: "Name and email are required." },
+          { ok: false, error: "Valid name and work email are required." },
           { status: 400 }
         ),
         rateCheck.result
       );
     }
 
-    const userId = id || `art-${Date.now()}`;
+    // Prevent non-superadmin from overwriting an existing superadmin via ON CONFLICT
+    const existingTarget = await lookupExistingTargetTier({
+      id: id ? String(id) : undefined,
+      email: cleanEmail,
+    });
+    if (
+      existingTarget.accessTier === "superadmin" &&
+      auth.session.accessTier !== "superadmin"
+    ) {
+      return attachRateLimitHeaders(
+        NextResponse.json(
+          {
+            ok: false,
+            error: "Only Superadmin HQ can modify a Superadmin account.",
+          },
+          { status: 403 }
+        ),
+        rateCheck.result
+      );
+    }
+
+    let passwordHash: string | null = null;
+    if (password !== undefined && String(password).length > 0) {
+      const strengthError = validatePasswordStrength(String(password));
+      if (strengthError) {
+        return attachRateLimitHeaders(
+          NextResponse.json(
+            { ok: false, error: strengthError },
+            { status: 400 }
+          ),
+          rateCheck.result
+        );
+      }
+      passwordHash = await hashPassword(String(password));
+    }
+
+    const userId = String(id || `art-${Date.now()}`).slice(0, 64);
     const resolvedBranchId = normalizeBranchId(branchId);
     const resolvedBranchName = normalizeBranchName(branchName);
-    const passwordHash =
-      password && String(password).length >= 6
-        ? await hashPassword(String(password))
-        : null;
     const cleanSpecialty = sanitizeSpecialtyText(specialty);
+    const actor = auth.session.name;
 
     if (getDatabaseConnectionString()) {
       await ensureAuthSchema();
@@ -205,8 +302,8 @@ export async function POST(request: Request) {
           floor_status = EXCLUDED.floor_status`,
         [
           userId,
-          name.trim(),
-          email.trim().toLowerCase(),
+          cleanName,
+          cleanEmail,
           passwordHash,
           accessTier,
           role,
@@ -223,6 +320,27 @@ export async function POST(request: Request) {
       );
 
       await executeSqlQuery(
+        `UPDATE "user"
+         SET "accessTier" = $2,
+             "artisanRole" = $3,
+             "branchId" = $4,
+             "branchName" = $5,
+             "station" = $6,
+             "specialty" = $7,
+             "updatedAt" = NOW()
+         WHERE LOWER("email") = $1`,
+        [
+          cleanEmail,
+          accessTier,
+          role,
+          resolvedBranchId,
+          resolvedBranchName,
+          station,
+          cleanSpecialty,
+        ]
+      ).catch(() => {});
+
+      await executeSqlQuery(
         `INSERT INTO factory_audit_logs (id, action, actor, role, target_ref, summary)
          VALUES ($1,$2,$3,$4,$5,$6)`,
         [
@@ -230,8 +348,8 @@ export async function POST(request: Request) {
           "team.user_created",
           actor,
           auth.session.accessTier.toUpperCase(),
-          email.trim().toLowerCase(),
-          `Added ${accessTier.toUpperCase()} account for ${name.trim()} (${role}) at ${resolvedBranchName}.`,
+          cleanEmail,
+          `Added ${accessTier.toUpperCase()} account for ${cleanName} (${role}) at ${resolvedBranchName}.`,
         ]
       );
     }
@@ -239,11 +357,10 @@ export async function POST(request: Request) {
     return attachRateLimitHeaders(
       NextResponse.json({
         ok: true,
-        passwordHash,
         user: {
           id: userId,
-          name: name.trim(),
-          email: email.trim().toLowerCase(),
+          name: cleanName,
+          email: cleanEmail,
           accessTier,
           role,
           branchId: resolvedBranchId,
@@ -259,10 +376,10 @@ export async function POST(request: Request) {
       }),
       rateCheck.result
     );
-  } catch (err: any) {
+  } catch {
     return attachRateLimitHeaders(
       NextResponse.json(
-        { ok: false, error: err?.message || "Failed to create account." },
+        { ok: false, error: "Failed to create account." },
         { status: 500 }
       ),
       rateCheck.result
@@ -293,8 +410,8 @@ export async function PUT(request: Request) {
       name,
       email,
       password,
-      accessTier,
-      role,
+      accessTier: rawTier,
+      role: rawRole,
       branchId,
       branchName,
       specialty,
@@ -304,8 +421,16 @@ export async function PUT(request: Request) {
       qcPassRate,
       shiftStatus,
       status,
-      actor = auth.session.name,
     } = body;
+
+    const accessTier: UserAccessTier | undefined =
+      rawTier !== undefined && VALID_TIERS.includes(rawTier)
+        ? rawTier
+        : undefined;
+    const role: ArtisanRole | undefined =
+      rawRole !== undefined && VALID_ROLES.includes(rawRole)
+        ? rawRole
+        : undefined;
 
     if (
       accessTier === "superadmin" &&
@@ -333,10 +458,43 @@ export async function PUT(request: Request) {
       );
     }
 
-    const passwordHash =
-      password && String(password).length >= 6
-        ? await hashPassword(String(password))
-        : null;
+    const existingTarget = await lookupExistingTargetTier({
+      id: id ? String(id) : undefined,
+      email: email ? String(email) : undefined,
+    });
+    if (
+      existingTarget.accessTier === "superadmin" &&
+      auth.session.accessTier !== "superadmin"
+    ) {
+      return attachRateLimitHeaders(
+        NextResponse.json(
+          {
+            ok: false,
+            error: "Only Superadmin HQ can modify a Superadmin account.",
+          },
+          { status: 403 }
+        ),
+        rateCheck.result
+      );
+    }
+
+    let passwordHash: string | null = null;
+    if (password !== undefined && String(password).length > 0) {
+      const strengthError = validatePasswordStrength(String(password));
+      if (strengthError) {
+        return attachRateLimitHeaders(
+          NextResponse.json(
+            { ok: false, error: strengthError },
+            { status: 400 }
+          ),
+          rateCheck.result
+        );
+      }
+      passwordHash = await hashPassword(String(password));
+    }
+
+    const cleanEmail = email ? String(email).trim().toLowerCase() : null;
+    const actor = auth.session.name;
 
     if (getDatabaseConnectionString()) {
       await ensureAuthSchema();
@@ -359,11 +517,11 @@ export async function PUT(request: Request) {
            password_changed_at = CASE WHEN $14 IS NOT NULL THEN NOW() ELSE password_changed_at END,
            failed_login_attempts = CASE WHEN $14 IS NOT NULL THEN 0 ELSE failed_login_attempts END,
            locked_until = CASE WHEN $14 IS NOT NULL THEN NULL ELSE locked_until END
-         WHERE id = $1 OR email = $3`,
+         WHERE ($1 <> '' AND id = $1) OR ($3 IS NOT NULL AND LOWER(email) = $3)`,
         [
-          id || "",
+          id ? String(id) : "",
           name ?? null,
-          email ? email.trim().toLowerCase() : null,
+          cleanEmail,
           accessTier ?? null,
           role ?? null,
           branchName ?? null,
@@ -378,6 +536,26 @@ export async function PUT(request: Request) {
         ]
       );
 
+      const targetLookupEmail = cleanEmail || existingTarget.email;
+      if (targetLookupEmail) {
+        if (accessTier || role) {
+          await executeSqlQuery(
+            `UPDATE "user"
+             SET "accessTier" = COALESCE($2, "accessTier"),
+                 "artisanRole" = COALESCE($3, "artisanRole"),
+                 "updatedAt" = NOW()
+             WHERE LOWER("email") = $1`,
+            [targetLookupEmail, accessTier ?? null, role ?? null]
+          ).catch(() => {});
+        }
+        if (passwordHash || accessTier) {
+          await executeSqlQuery(
+            `DELETE FROM "session" WHERE "userId" IN (SELECT "id" FROM "user" WHERE LOWER("email") = $1)`,
+            [targetLookupEmail]
+          ).catch(() => {});
+        }
+      }
+
       await executeSqlQuery(
         `INSERT INTO factory_audit_logs (id, action, actor, role, target_ref, summary)
          VALUES ($1,$2,$3,$4,$5,$6)`,
@@ -386,20 +564,20 @@ export async function PUT(request: Request) {
           "team.user_updated",
           actor,
           auth.session.accessTier.toUpperCase(),
-          email || id,
-          `Updated account ${name || email || id} (Tier: ${accessTier || "unchanged"}, Role: ${role || "unchanged"}${passwordHash ? ", Password updated" : ""}).`,
+          cleanEmail || id,
+          `Updated account ${name || cleanEmail || id} (Tier: ${accessTier || "unchanged"}, Role: ${role || "unchanged"}${passwordHash ? ", Password updated" : ""}).`,
         ]
       );
     }
 
     return attachRateLimitHeaders(
-      NextResponse.json({ ok: true, id, branchId, passwordHash }),
+      NextResponse.json({ ok: true, id, branchId }),
       rateCheck.result
     );
-  } catch (err: any) {
+  } catch {
     return attachRateLimitHeaders(
       NextResponse.json(
-        { ok: false, error: err?.message || "Failed to update account." },
+        { ok: false, error: "Failed to update account." },
         { status: 500 }
       ),
       rateCheck.result
@@ -425,9 +603,9 @@ export async function DELETE(request: Request) {
 
   try {
     const { searchParams } = new URL(request.url);
-    const id = searchParams.get("id") || "";
-    const email = searchParams.get("email") || "";
-    const actor = searchParams.get("actor") || auth.session.name;
+    const id = (searchParams.get("id") || "").trim();
+    const email = (searchParams.get("email") || "").trim().toLowerCase();
+    const actor = auth.session.name;
 
     if (!id && !email) {
       return attachRateLimitHeaders(
@@ -439,11 +617,51 @@ export async function DELETE(request: Request) {
       );
     }
 
+    if (
+      (id && id === auth.session.sub) ||
+      (email && email === auth.session.email.toLowerCase())
+    ) {
+      return attachRateLimitHeaders(
+        NextResponse.json(
+          { ok: false, error: "You cannot delete your own active account." },
+          { status: 400 }
+        ),
+        rateCheck.result
+      );
+    }
+
+    const existingTarget = await lookupExistingTargetTier({ id, email });
+    if (
+      existingTarget.accessTier === "superadmin" &&
+      auth.session.accessTier !== "superadmin"
+    ) {
+      return attachRateLimitHeaders(
+        NextResponse.json(
+          {
+            ok: false,
+            error: "Only Superadmin HQ can delete a Superadmin account.",
+          },
+          { status: 403 }
+        ),
+        rateCheck.result
+      );
+    }
+
     if (getDatabaseConnectionString()) {
       await executeSqlQuery(
-        `DELETE FROM staff_users WHERE id = $1 OR email = $2`,
-        [id, email.trim().toLowerCase()]
+        `DELETE FROM staff_users WHERE ($1 <> '' AND id = $1) OR ($2 <> '' AND LOWER(email) = $2)`,
+        [id, email]
       );
+      if (existingTarget.email) {
+        await executeSqlQuery(
+          `DELETE FROM "user" WHERE LOWER("email") = $1`,
+          [existingTarget.email]
+        ).catch(() => {});
+        await executeSqlQuery(
+          `UPDATE auth_sessions SET revoked_at = NOW() WHERE LOWER(email) = $1 AND revoked_at IS NULL`,
+          [existingTarget.email]
+        ).catch(() => {});
+      }
 
       await executeSqlQuery(
         `INSERT INTO factory_audit_logs (id, action, actor, role, target_ref, summary)
@@ -463,10 +681,10 @@ export async function DELETE(request: Request) {
       NextResponse.json({ ok: true, deletedId: id, deletedEmail: email }),
       rateCheck.result
     );
-  } catch (err: any) {
+  } catch {
     return attachRateLimitHeaders(
       NextResponse.json(
-        { ok: false, error: err?.message || "Failed to delete account." },
+        { ok: false, error: "Failed to delete account." },
         { status: 500 }
       ),
       rateCheck.result

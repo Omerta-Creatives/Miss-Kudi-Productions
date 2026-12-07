@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 import { betterAuth } from "better-auth";
 import { nextCookies } from "better-auth/next-js";
 import { Pool } from "pg";
@@ -17,7 +18,53 @@ function resolveBetterAuthSecret(): string {
       return c;
     }
   }
-  return "miss-kuddy-better-auth-surulere-lagos-secret-key-2026";
+
+  const dbConn = getDatabaseConnectionString();
+  if (dbConn && dbConn.length >= 16) {
+    return crypto
+      .createHash("sha256")
+      .update(`mkp-better-auth-v1:${dbConn}`)
+      .digest("hex");
+  }
+
+  const isBuildPhase = process.env.NEXT_PHASE === "phase-production-build";
+  if (process.env.NODE_ENV === "production" && !isBuildPhase) {
+    throw new Error(
+      "CRITICAL: BETTER_AUTH_SECRET (minimum 32 chars) must be configured in production."
+    );
+  }
+
+  return "mkp-local-dev-only-better-auth-secret-key-not-for-prod";
+}
+
+function resolveTrustedOrigins(): string[] {
+  const origins = new Set<string>();
+  if (process.env.NODE_ENV !== "production") {
+    origins.add("http://localhost:3000");
+  }
+  const explicitBase = process.env.BETTER_AUTH_URL?.trim();
+  if (explicitBase) {
+    try {
+      origins.add(new URL(explicitBase).origin);
+    } catch {
+      // Ignore malformed URL
+    }
+  }
+  const vercelUrl = process.env.VERCEL_URL?.trim();
+  if (vercelUrl) {
+    origins.add(
+      vercelUrl.startsWith("http") ? vercelUrl : `https://${vercelUrl}`
+    );
+  }
+  const vercelProdUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL?.trim();
+  if (vercelProdUrl) {
+    origins.add(
+      vercelProdUrl.startsWith("http")
+        ? vercelProdUrl
+        : `https://${vercelProdUrl}`
+    );
+  }
+  return Array.from(origins);
 }
 
 const globalBetterAuth = globalThis as unknown as {
@@ -45,10 +92,10 @@ export const auth = betterAuth({
     ? { baseURL: process.env.BETTER_AUTH_URL.trim() }
     : {}),
   ...(pgPool ? { database: pgPool } : {}),
-  trustedOrigins: ["http://localhost:3000", "https://*.vercel.app"],
+  trustedOrigins: resolveTrustedOrigins(),
   emailAndPassword: {
     enabled: true,
-    minPasswordLength: 6,
+    minPasswordLength: 8,
   },
   user: {
     additionalFields: {
@@ -56,31 +103,37 @@ export const auth = betterAuth({
         type: "string",
         required: false,
         defaultValue: "staff",
+        input: false,
       },
       artisanRole: {
         type: "string",
         required: false,
         defaultValue: "tailor",
+        input: false,
       },
       branchId: {
         type: "string",
         required: false,
         defaultValue: "br-surulere",
+        input: false,
       },
       branchName: {
         type: "string",
         required: false,
         defaultValue: "Surulere Production Plant",
+        input: false,
       },
       station: {
         type: "string",
         required: false,
         defaultValue: "Main Factory Floor, Surulere",
+        input: false,
       },
       specialty: {
         type: "string",
         required: false,
         defaultValue: "Garment Operations",
+        input: false,
       },
     },
   },

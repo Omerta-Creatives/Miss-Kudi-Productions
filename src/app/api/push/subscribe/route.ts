@@ -1,5 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
-import { resolveRequestSession } from "../../../lib/auth-server";
+import {
+  guardSameOriginMutation,
+  resolveRequestSession,
+} from "../../../lib/auth-server";
 import {
   attachRateLimitHeaders,
   enforceRequestRateLimit,
@@ -7,6 +10,7 @@ import {
 } from "../../../lib/rate-limit";
 import {
   getVapidKeys,
+  isAllowedWebPushEndpoint,
   listPushSubscriptions,
   removePushSubscription,
   savePushSubscription,
@@ -48,6 +52,9 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
+  const originBlocked = guardSameOriginMutation(request);
+  if (originBlocked) return originBlocked;
+
   const { blocked, result } = enforceRequestRateLimit(
     request,
     RATE_LIMIT_PROFILES.pushAction
@@ -71,13 +78,13 @@ export async function POST(request: NextRequest) {
   const p256dh = String(subscription?.keys?.p256dh || "").trim();
   const auth = String(subscription?.keys?.auth || "").trim();
 
-  if (!endpoint || !p256dh || !auth || !endpoint.startsWith("https://")) {
+  if (!endpoint || !p256dh || !auth || !isAllowedWebPushEndpoint(endpoint)) {
     return attachRateLimitHeaders(
       NextResponse.json(
         {
           ok: false,
           error:
-            "Valid HTTPS PushSubscription with p256dh and auth keys is required.",
+            "Valid W3C HTTPS PushSubscription endpoint with p256dh and auth keys is required.",
         },
         { status: 400 }
       ),
@@ -107,6 +114,9 @@ export async function POST(request: NextRequest) {
 }
 
 export async function DELETE(request: NextRequest) {
+  const originBlocked = guardSameOriginMutation(request);
+  if (originBlocked) return originBlocked;
+
   const { blocked, result } = enforceRequestRateLimit(
     request,
     RATE_LIMIT_PROFILES.pushAction

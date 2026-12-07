@@ -48,8 +48,6 @@ export async function POST(request: NextRequest) {
       .toLowerCase();
     const password = String(body.password || "");
     const rememberMe = Boolean(body.rememberMe);
-    const fallbackAccount = body.fallbackAccount as ArtisanStaff | undefined;
-    const fallbackPasswordHash = body.fallbackPasswordHash as string | undefined;
 
     if (!cleanEmail || !cleanEmail.includes("@")) {
       return attachRateLimitHeaders(
@@ -135,14 +133,6 @@ export async function POST(request: NextRequest) {
       );
       if (seedMatch) {
         matchedUser = seedMatch;
-      } else if (
-        fallbackAccount &&
-        fallbackAccount.email?.toLowerCase() === cleanEmail
-      ) {
-        matchedUser = {
-          ...fallbackAccount,
-          specialty: sanitizeSpecialtyText(fallbackAccount.specialty),
-        };
       }
     }
 
@@ -151,8 +141,7 @@ export async function POST(request: NextRequest) {
         NextResponse.json(
           {
             ok: false,
-            error:
-              "No provisioned factory account matches that email. Contact your Plant Admin or Superadmin HQ to be onboarded.",
+            error: "Invalid work email or password.",
           },
           { status: 401 }
         ),
@@ -179,10 +168,9 @@ export async function POST(request: NextRequest) {
     }
 
     let passwordValid = false;
-    const effectiveHash = dbPasswordHash || fallbackPasswordHash || null;
 
-    if (effectiveHash) {
-      passwordValid = await verifyPasswordHash(password, effectiveHash);
+    if (dbPasswordHash) {
+      passwordValid = await verifyPasswordHash(password, dbPasswordHash);
     } else {
       passwordValid = verifySeededDefaultPassword(cleanEmail, password);
     }
@@ -225,13 +213,7 @@ export async function POST(request: NextRequest) {
         NextResponse.json(
           {
             ok: false,
-            error: effectiveHash
-              ? `Incorrect password for ${cleanEmail}. Use Forgot Password if you need to reset it.`
-              : verifySeededDefaultPassword(cleanEmail, "__probe__") ||
-                cleanEmail === "kudi@kproductions.com" ||
-                cleanEmail === "demolablaze@gmail.com"
-              ? `Incorrect password for ${cleanEmail}.`
-              : `No password has been set for ${cleanEmail} yet. Click "Forgot password?" to set your password in 60 seconds.`,
+            error: "Invalid work email or password.",
           },
           { status: 401 }
         ),
@@ -306,12 +288,12 @@ export async function POST(request: NextRequest) {
     );
     attachSessionCookie(response, request, token, rememberMe);
     return attachRateLimitHeaders(response, accountCheck.result);
-  } catch (err: any) {
+  } catch {
     return attachRateLimitHeaders(
       NextResponse.json(
         {
           ok: false,
-          error: err?.message || "Authentication error. Please try again.",
+          error: "Authentication service error. Please try again.",
         },
         { status: 500 }
       ),

@@ -31,7 +31,6 @@ import {
   saveArtisans,
   saveInventory,
   saveInvoices,
-  saveLocalPasswordHash,
   saveOrders,
   setActiveBranchId,
   setCurrentSessionUser,
@@ -503,14 +502,7 @@ export default function RoleDashboardPage() {
         password: newStaffForm.password.trim() || undefined,
         actor: user.name,
       }),
-    })
-      .then((r) => r.json())
-      .then((resData) => {
-        if (resData?.passwordHash) {
-          saveLocalPasswordHash(created.email, resData.passwordHash);
-        }
-      })
-      .catch(() => {});
+    }).catch(() => {});
 
     appendAuditLog({
       action: "team.user_created",
@@ -560,14 +552,7 @@ export default function RoleDashboardPage() {
         password: nextPassword || undefined,
         actor: user.name,
       }),
-    })
-      .then((r) => r.json())
-      .then((resData) => {
-        if (resData?.passwordHash) {
-          saveLocalPasswordHash(updated.email, resData.passwordHash);
-        }
-      })
-      .catch(() => {});
+    }).catch(() => {});
 
     appendAuditLog({
       action: "team.user_updated",

@@ -35,25 +35,35 @@ export interface SessionTokenPayload {
   exp: number;
 }
 
-// Seeded fallback credentials for initial Superadmin & Admin accounts before custom DB password reset
-const SEEDED_DEFAULT_PASSWORDS: Record<string, string> = {
-  "demolablaze@gmail.com": "$Omerta93",
-  "kudi@kproductions.com": "misskudi",
-};
+function getBootstrapPasswordForEmail(cleanEmail: string): string | null {
+  if (cleanEmail === "demolablaze@gmail.com") {
+    return process.env.BOOTSTRAP_SUPERADMIN_PASSWORD?.trim() || null;
+  }
+  if (cleanEmail === "kudi@kproductions.com") {
+    return process.env.BOOTSTRAP_ADMIN_PASSWORD?.trim() || null;
+  }
+  return null;
+}
 
 function getAuthSecret(): string {
   const candidates = [
     process.env.BETTER_AUTH_SECRET?.trim(),
     process.env.AUTH_SECRET?.trim(),
     process.env.AUTH_SESSION_SECRET?.trim(),
-    process.env.DATABASE_URL?.trim(),
+    getDatabaseConnectionString(),
   ];
   for (const c of candidates) {
     if (c && c.length >= 16) {
       return `mkp-hmac-v1:${c}`;
     }
   }
-  return "mkp-hmac-v1:miss-kudi-productions-lagos-atelier-secret-key-2026";
+  const isBuildPhase = process.env.NEXT_PHASE === "phase-production-build";
+  if (process.env.NODE_ENV === "production" && !isBuildPhase) {
+    throw new Error(
+      "CRITICAL: BETTER_AUTH_SECRET or AUTH_SECRET must be configured in production."
+    );
+  }
+  return "mkp-hmac-v1:local-dev-only-session-key-not-for-prod";
 }
 
 function bytesToHex(bytes: Uint8Array): string {
@@ -197,8 +207,9 @@ export function verifySeededDefaultPassword(
   email: string,
   password: string
 ): boolean {
+  if (!password) return false;
   const clean = email.trim().toLowerCase();
-  const expected = SEEDED_DEFAULT_PASSWORDS[clean];
+  const expected = getBootstrapPasswordForEmail(clean);
   if (!expected) return false;
   return timingSafeEqualString(password, expected);
 }
@@ -483,17 +494,34 @@ export async function issueBetterAuthSessionCookies(
             email: user.email.toLowerCase(),
             password: plainPassword,
             name: user.name,
-            accessTier: user.accessTier,
-            artisanRole: user.role,
-            branchId: user.branchId,
-            branchName: user.branchName,
-            station: user.station,
-            specialty: user.specialty,
           },
           headers: request.headers,
           asResponse: true,
         })
         .catch(() => null);
+
+      if (baResponse?.ok && getDatabaseConnectionString()) {
+        await executeSqlQuery(
+          `UPDATE "user"
+           SET "accessTier" = $2,
+               "artisanRole" = $3,
+               "branchId" = $4,
+               "branchName" = $5,
+               "station" = $6,
+               "specialty" = $7,
+               "updatedAt" = NOW()
+           WHERE LOWER("email") = $1`,
+          [
+            user.email.toLowerCase(),
+            user.accessTier,
+            user.role,
+            user.branchId,
+            user.branchName,
+            user.station,
+            user.specialty,
+          ]
+        ).catch(() => {});
+      }
     }
 
     if (baResponse && typeof baResponse.headers.getSetCookie === "function") {
@@ -615,7 +643,7 @@ export async function verifyResetOtpChallenge(
     return { valid: false, reason: "Please enter the 6-digit verification code." };
   }
 
-  // 1. Check PostgreSQL password_reset_tokens first if database is reachable
+  // 1. Authoritative PostgreSQL password_reset_tokens check when DATABASE_URL is configured
   if (getDatabaseConnectionString()) {
     try {
       await ensureAuthSchema();
@@ -633,32 +661,49 @@ export async function verifyResetOtpChallenge(
         [cleanEmail, codeHash]
       );
 
-      if (rows.length > 0) {
-        const tokenRow = rows[0];
-        if (tokenRow.used_at) {
-          return {
-            valid: false,
-            reason: "This verification code has already been used. Request a fresh code.",
-          };
-        }
-        if (new Date(tokenRow.expires_at).getTime() <= Date.now()) {
-          return {
-            valid: false,
-            reason: "This verification code has expired. Request a new 6-digit code.",
-          };
-        }
-        await executeSqlQuery(
-          `UPDATE password_reset_tokens SET used_at = NOW() WHERE id = $1`,
-          [tokenRow.id]
-        );
-        return { valid: true };
+      if (rows.length === 0) {
+        return {
+          valid: false,
+          reason: "Incorrect or expired 6-digit verification code.",
+        };
       }
+
+      const tokenRow = rows[0];
+      if (tokenRow.used_at) {
+        return {
+          valid: false,
+          reason:
+            "This verification code has already been used. Request a fresh code.",
+        };
+      }
+      if (new Date(tokenRow.expires_at).getTime() <= Date.now()) {
+        return {
+          valid: false,
+          reason:
+            "This verification code has expired. Request a new 6-digit code.",
+        };
+      }
+      await executeSqlQuery(
+        `UPDATE password_reset_tokens SET used_at = NOW() WHERE id = $1`,
+        [tokenRow.id]
+      );
+      return { valid: true };
     } catch {
-      // Fall through to HMAC challenge verification if database network is unreachable
+      return {
+        valid: false,
+        reason:
+          "Unable to verify reset token right now. Please try again in a moment.",
+      };
     }
   }
 
-  // 2. Cryptographic HMAC challenge verification (hybrid / local fallback)
+  // 2. Cryptographic HMAC challenge verification (local development without Postgres only)
+  if (process.env.NODE_ENV === "production") {
+    return {
+      valid: false,
+      reason: "Password recovery storage is unavailable.",
+    };
+  }
   if (!resetChallenge || !resetChallenge.includes(".")) {
     return {
       valid: false,

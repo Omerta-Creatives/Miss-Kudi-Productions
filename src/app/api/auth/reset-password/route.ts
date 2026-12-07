@@ -51,7 +51,6 @@ export async function POST(request: NextRequest) {
       : null;
     const rememberMe = Boolean(body.rememberMe ?? true);
     const autoSignIn = body.autoSignIn !== false;
-    const fallbackAccount = body.fallbackAccount as ArtisanStaff | undefined;
 
     if (!cleanEmail || !cleanEmail.includes("@")) {
       return attachRateLimitHeaders(
@@ -104,12 +103,7 @@ export async function POST(request: NextRequest) {
     const passwordHash = await hashPassword(newPassword);
     let matchedUser: ArtisanStaff | null =
       INITIAL_ARTISANS.find((a) => a.email.toLowerCase() === cleanEmail) ||
-      (fallbackAccount?.email?.toLowerCase() === cleanEmail
-        ? {
-            ...fallbackAccount,
-            specialty: sanitizeSpecialtyText(fallbackAccount.specialty),
-          }
-        : null);
+      null;
 
     if (getDatabaseConnectionString()) {
       try {
@@ -193,6 +187,11 @@ export async function POST(request: NextRequest) {
         ).catch(() => {});
 
         await executeSqlQuery(
+          `DELETE FROM "session" WHERE "userId" IN (SELECT "id" FROM "user" WHERE LOWER("email") = $1)`,
+          [cleanEmail]
+        ).catch(() => {});
+
+        await executeSqlQuery(
           `INSERT INTO factory_audit_logs (id, action, actor, role, target_ref, summary)
            VALUES ($1,$2,$3,$4,$5,$6)`,
           [
@@ -231,7 +230,6 @@ export async function POST(request: NextRequest) {
       const response = NextResponse.json({
         ok: true,
         signedIn: true,
-        passwordHash,
         user: matchedUser,
         session: {
           sessionId: payload.sid,
@@ -255,15 +253,14 @@ export async function POST(request: NextRequest) {
       NextResponse.json({
         ok: true,
         signedIn: false,
-        passwordHash,
         user: matchedUser,
       }),
       accountCheck.result
     );
-  } catch (err: any) {
+  } catch {
     return attachRateLimitHeaders(
       NextResponse.json(
-        { ok: false, error: err?.message || "Password reset failed." },
+        { ok: false, error: "Password reset failed. Please try again." },
         { status: 500 }
       ),
       ipCheck.result

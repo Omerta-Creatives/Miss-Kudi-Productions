@@ -45,16 +45,14 @@ export async function POST(request: NextRequest) {
         }),
         rateCheck.result
       );
-    } catch (err: any) {
+    } catch {
       return attachRateLimitHeaders(
         NextResponse.json(
           {
             ok: false,
             status: "error",
             mode: status.databaseMode,
-            message: `Database initialization error: ${
-              err?.message || "Unknown error"
-            }`,
+            message: "Database initialization encountered an unexpected error.",
             timestamp: new Date().toISOString(),
           },
           { status: 500 }

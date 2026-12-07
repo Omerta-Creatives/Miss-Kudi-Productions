@@ -272,15 +272,7 @@ export default function AnimatedHero() {
                 <div className="hero-fs-topbar">
                   <div className="hero-fs-badges">
                     <span className="hero-fs-chip-primary mono">{slide.stageTag}</span>
-                    <span className="hero-fs-chip-outline mono">
-                      {slide.deliverableBadge}
-                    </span>
-                  </div>
-
-                  <div className="hero-fs-telemetry-pill meta-sep-list">
-                    <span className="mono">{slide.facility}</span>
-                    <span>{slide.leadRole}</span>
-                    <strong className="mono">{slide.telemetryMetric}</strong>
+                    <span className="hero-fs-chip-outline mono">{slide.facility}</span>
                   </div>
                 </div>
 
@@ -309,65 +301,13 @@ export default function AnimatedHero() {
                       >
                         {slide.ctaLabel}
                       </Link>
-                      {activeIndex < totalSlides - 1 ? (
-                        <button
-                          type="button"
-                          className="button hero-fs-btn-glass"
-                          tabIndex={isCenter ? 0 : -1}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handleNext();
-                          }}
-                        >
-                          Next
-                        </button>
-                      ) : (
-                        <a
-                          href="#about"
-                          className="button hero-fs-btn-glass"
-                          tabIndex={isCenter ? 0 : -1}
-                        >
-                          Overview
-                        </a>
-                      )}
-                    </div>
-                  </div>
-
-                  <div className="hero-fs-next-card-wrap">
-                    <div
-                      className="hero-fs-next-preview-card"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        handleNext();
-                      }}
-                      role="button"
-                      tabIndex={isCenter ? 0 : -1}
-                      aria-label={`Preview next: ${
-                        JOURNEY_SLIDES[(idx + 1) % totalSlides].shortLabel
-                      }`}
-                    >
-                      <div className="hero-fs-next-card-head mono">
-                        <span>Up next</span>
-                        <span>{JOURNEY_SLIDES[(idx + 1) % totalSlides].stageTag}</span>
-                      </div>
-                      <div className="hero-fs-next-card-media">
-                        <img
-                          src={JOURNEY_SLIDES[(idx + 1) % totalSlides].image}
-                          alt=""
-                          width={420}
-                          height={260}
-                          loading="lazy"
-                          decoding="async"
-                        />
-                      </div>
-                      <div className="hero-fs-next-card-meta">
-                        <strong>
-                          {JOURNEY_SLIDES[(idx + 1) % totalSlides].shortLabel}
-                        </strong>
-                        <span>
-                          {JOURNEY_SLIDES[(idx + 1) % totalSlides].telemetryMetric}
-                        </span>
-                      </div>
+                      <a
+                        href="#about"
+                        className="button hero-fs-btn-glass"
+                        tabIndex={isCenter ? 0 : -1}
+                      >
+                        Overview
+                      </a>
                     </div>
                   </div>
                 </div>
@@ -394,7 +334,6 @@ export default function AnimatedHero() {
           >
             {JOURNEY_SLIDES.map((slide, idx) => {
               const active = idx === activeIndex;
-              const passed = idx < activeIndex;
               return (
                 <button
                   key={slide.id}
@@ -402,23 +341,10 @@ export default function AnimatedHero() {
                   role="tab"
                   aria-selected={active}
                   aria-controls={`fs-journey-slide-${slide.id}`}
-                  className={`hero-fs-step-card ${active ? "is-active" : ""} ${
-                    passed ? "is-passed" : ""
-                  }`}
+                  className={`hero-fs-step-card ${active ? "is-active" : ""}`}
                   onClick={() => goToSlide(idx)}
                 >
-                  <img
-                    src={slide.image}
-                    alt=""
-                    width={96}
-                    height={64}
-                    loading="lazy"
-                    decoding="async"
-                  />
-                  <div className="hero-fs-step-card-text">
-                    <strong>{slide.shortLabel}</strong>
-                    <span className="mono">{slide.telemetryMetric}</span>
-                  </div>
+                  <span>{slide.shortLabel}</span>
                 </button>
               );
             })}

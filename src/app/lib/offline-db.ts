@@ -756,6 +756,26 @@ export async function getOfflineVaultStats(): Promise<OfflineVaultStats> {
   };
 }
 
+export async function clearOfflineVaultOnSignOut(): Promise<void> {
+  const db = await openOfflineDb();
+  if (!db) return;
+  await new Promise<void>((resolve) => {
+    try {
+      const tx = db.transaction(
+        ["collections", "notifications", "meta"],
+        "readwrite"
+      );
+      tx.objectStore("collections").clear();
+      tx.objectStore("notifications").clear();
+      tx.objectStore("meta").delete("lastSyncedAt");
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => resolve();
+    } catch {
+      resolve();
+    }
+  });
+}
+
 export function notifyServiceWorkerSignedOut() {
   if (typeof navigator === "undefined" || !("serviceWorker" in navigator)) return;
   navigator.serviceWorker.ready

@@ -1,5 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
-import { resolveRequestSession } from "../../lib/auth-server";
+import {
+  guardSameOriginMutation,
+  resolveRequestSession,
+} from "../../lib/auth-server";
 import {
   executeSqlQuery,
   getDatabaseConnectionString,
@@ -255,6 +258,9 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
+  const originBlocked = guardSameOriginMutation(request);
+  if (originBlocked) return originBlocked;
+
   const { blocked, result } = enforceRequestRateLimit(
     request,
     RATE_LIMIT_PROFILES.syncMutation
@@ -368,7 +374,18 @@ export async function POST(request: NextRequest) {
           ) {
             break;
           }
-          mem.artisans.set(art.id, art);
+          const existingArt = mem.artisans.get(art.id);
+          // Prevent privilege tier tampering via sync mutations
+          const safeTier =
+            existingArt?.accessTier ||
+            (session.accessTier === "superadmin"
+              ? art.accessTier
+              : art.accessTier === "superadmin"
+              ? "staff"
+              : isManager
+              ? art.accessTier
+              : "staff");
+          mem.artisans.set(art.id, { ...art, accessTier: safeTier });
           if (dbEnabled) {
             await executeSqlQuery(
               `UPDATE staff_users
@@ -586,8 +603,13 @@ export async function POST(request: NextRequest) {
         }
 
         case "audit_log": {
-          const log = mut.payload as AuditLogEntry;
-          if (!log?.id) break;
+          const rawLog = mut.payload as AuditLogEntry;
+          if (!rawLog?.id) break;
+          const log: AuditLogEntry = {
+            ...rawLog,
+            actor: session.name,
+            role: session.accessTier.toUpperCase(),
+          };
           if (!mem.auditLogs.some((a) => a.id === log.id)) {
             mem.auditLogs.unshift(log);
             if (mem.auditLogs.length > 250) mem.auditLogs.length = 250;

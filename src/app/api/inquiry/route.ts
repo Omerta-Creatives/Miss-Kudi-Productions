@@ -1,5 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import {
+  guardSameOriginMutation,
+  requireAuthenticatedSession,
+} from "../../lib/auth-server";
+import {
   calculateProductionEstimate,
   computeDefaultSizeBreakdown,
   INITIAL_ORDERS,
@@ -29,6 +33,13 @@ export async function GET(request: NextRequest) {
     RATE_LIMIT_PROFILES.inquiryRead
   );
   if (blocked) return blocked;
+
+  const auth = await requireAuthenticatedSession(request, [
+    "superadmin",
+    "admin",
+    "staff",
+  ]);
+  if (auth.denied) return attachRateLimitHeaders(auth.denied, result);
 
   if (getDatabaseConnectionString()) {
     try {
@@ -95,6 +106,9 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: Request) {
+  const crossOriginBlocked = guardSameOriginMutation(request);
+  if (crossOriginBlocked) return crossOriginBlocked;
+
   const { blocked, result } = enforceRequestRateLimit(
     request,
     RATE_LIMIT_PROFILES.inquirySubmit,
@@ -106,13 +120,23 @@ export async function POST(request: Request) {
   const contentType = request.headers.get("content-type") || "";
   let payload: Record<string, any> = {};
 
-  if (contentType.includes("application/json")) {
-    payload = await request.json();
-  } else {
-    const form = await request.formData();
-    form.forEach((value, key) => {
-      payload[key] = String(value);
-    });
+  try {
+    if (contentType.includes("application/json")) {
+      payload = await request.json();
+    } else {
+      const form = await request.formData();
+      form.forEach((value, key) => {
+        payload[key] = String(value);
+      });
+    }
+  } catch {
+    return attachRateLimitHeaders(
+      NextResponse.json(
+        { ok: false, message: "Malformed inquiry request payload." },
+        { status: 400 }
+      ),
+      result
+    );
   }
 
   const required = ["company", "email", "garment", "quantity", "details"];
@@ -131,8 +155,28 @@ export async function POST(request: Request) {
     );
   }
 
+  const cleanCompany = String(payload.company).trim().slice(0, 140);
+  const cleanEmail = String(payload.email).trim().toLowerCase().slice(0, 160);
+  const cleanPhone = String(payload.phone || "").trim().slice(0, 40);
+  const cleanGarment = String(payload.garment).trim().slice(0, 80);
+  const cleanQuantityBracket = String(payload.quantity).trim().slice(0, 60);
+  const cleanDetails = String(payload.details).trim().slice(0, 3000);
+
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+    return attachRateLimitHeaders(
+      NextResponse.json(
+        { ok: false, message: "Please enter a valid contact email address." },
+        { status: 400 }
+      ),
+      result
+    );
+  }
+
   const offlineId =
-    String(payload.offlineId || "").trim() ||
+    String(payload.offlineId || "")
+      .trim()
+      .replace(/[^A-Za-z0-9_-]/g, "")
+      .slice(0, 80) ||
     `mkp-offline-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
 
   const existing = serverOrders.find((o) => o.offlineId === offlineId);
@@ -148,50 +192,51 @@ export async function POST(request: Request) {
     );
   }
 
+  const parsedExact = Number(payload.exactQuantity);
   const exactQuantity =
-    Number(payload.exactQuantity) > 0
-      ? Number(payload.exactQuantity)
-      : parseQuantityBracketToDefaultUnits(String(payload.quantity));
+    Number.isFinite(parsedExact) && parsedExact > 0
+      ? Math.min(250000, Math.round(parsedExact))
+      : parseQuantityBracketToDefaultUnits(cleanQuantityBracket);
 
   const specificationsReady = String(
     payload.specifications || "Designs and patterns"
-  );
+  ).slice(0, 80);
 
   const estimate = calculateProductionEstimate({
-    garmentCategory: String(payload.garment),
+    garmentCategory: cleanGarment,
     exactQuantity,
     specificationsReady,
-    promoCode: payload.promoCode,
+    promoCode: payload.promoCode
+      ? String(payload.promoCode).slice(0, 32)
+      : undefined,
   });
 
   const dateStamp = new Date().toISOString().slice(0, 10).replace(/-/g, "");
   const suffix = String(Math.floor(100 + Math.random() * 900));
-  const jobCode = String(payload.jobCode || `MKP-${dateStamp}-${suffix}`);
+  const jobCode = `MKP-${dateStamp}-${suffix}`;
 
-  const targetDate =
-    String(payload.targetDeliveryDate || "").trim() ||
-    new Date(Date.now() + estimate.estimatedLeadWeeks * 7 * 86400000)
-      .toISOString()
-      .slice(0, 10);
+  const rawTargetDate = String(payload.targetDeliveryDate || "").trim();
+  const targetDate = /^\d{4}-\d{2}-\d{2}$/.test(rawTargetDate)
+    ? rawTargetDate
+    : new Date(Date.now() + estimate.estimatedLeadWeeks * 7 * 86400000)
+        .toISOString()
+        .slice(0, 10);
 
-  const sizeBreakdown =
-    payload.sizeBreakdown && typeof payload.sizeBreakdown === "object"
-      ? payload.sizeBreakdown
-      : computeDefaultSizeBreakdown(exactQuantity);
+  const sizeBreakdown = computeDefaultSizeBreakdown(exactQuantity);
 
   const newOrder: ProductionOrder = {
     id: `ord-${Date.now()}`,
     jobCode,
     offlineId,
     branchId: SURULERE_BRANCH_ID,
-    company: String(payload.company).trim(),
-    email: String(payload.email).trim(),
-    phone: String(payload.phone || "").trim(),
-    garmentCategory: String(payload.garment),
-    quantityBracket: String(payload.quantity),
+    company: cleanCompany,
+    email: cleanEmail,
+    phone: cleanPhone,
+    garmentCategory: cleanGarment,
+    quantityBracket: cleanQuantityBracket,
     exactQuantity,
     specificationsReady,
-    details: String(payload.details).trim(),
+    details: cleanDetails,
     stage: "01_brief",
     sizeBreakdown,
     estimatedUnitCostNgn: estimate.estimatedUnitCostNgn,

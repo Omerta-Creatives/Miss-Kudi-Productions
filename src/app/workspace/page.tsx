@@ -36,7 +36,6 @@ import {
   saveExpenses,
   saveInventory,
   saveInvoices,
-  saveLocalPasswordHash,
   saveOrders,
   savePurchaseOrders,
   setActiveBranchId,
@@ -357,14 +356,7 @@ export default function FactoryWorkspacePage() {
         ...created,
         password: newArtisan.password.trim() || undefined,
       }),
-    })
-      .then((r) => r.json())
-      .then((resData) => {
-        if (resData?.passwordHash) {
-          saveLocalPasswordHash(created.email, resData.passwordHash);
-        }
-      })
-      .catch(() => {});
+    }).catch(() => {});
     const logs = appendAuditLog({
       action: "artisan.onboarded",
       actor: "Kudi Lasisi",
@@ -404,14 +396,7 @@ export default function FactoryWorkspacePage() {
         ...editingArtisan,
         password: nextPassword || undefined,
       }),
-    })
-      .then((r) => r.json())
-      .then((resData) => {
-        if (resData?.passwordHash) {
-          saveLocalPasswordHash(editingArtisan.email, resData.passwordHash);
-        }
-      })
-      .catch(() => {});
+    }).catch(() => {});
     const logs = appendAuditLog({
       action: "team.user_updated",
       actor: "Kudi Lasisi",

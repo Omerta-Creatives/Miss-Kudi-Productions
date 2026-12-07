@@ -79,12 +79,12 @@ export async function GET(request: NextRequest) {
       }),
       rateCheck.result
     );
-  } catch (err: any) {
+  } catch {
     return attachRateLimitHeaders(
       NextResponse.json(
         {
           ok: false,
-          error: err?.message || "Failed to load branches.",
+          error: "Failed to load branches.",
           branches: INITIAL_BRANCHES,
         },
         { status: 200 }
@@ -121,8 +121,8 @@ export async function POST(request: Request) {
       operatingExpensesNgn = 0,
       trueNetProfitNgn = 0,
       status = "ACTIVE",
-      actor = auth.session.name,
     } = body;
+    const actor = auth.session.name;
 
     if (!name || !location) {
       return attachRateLimitHeaders(
@@ -182,10 +182,10 @@ export async function POST(request: Request) {
       NextResponse.json({ ok: true, id: branchId }),
       rateCheck.result
     );
-  } catch (err: any) {
+  } catch {
     return attachRateLimitHeaders(
       NextResponse.json(
-        { ok: false, error: err?.message || "Failed to create branch." },
+        { ok: false, error: "Failed to create branch." },
         { status: 500 }
       ),
       rateCheck.result
@@ -220,8 +220,8 @@ export async function PUT(request: Request) {
       operatingExpensesNgn,
       trueNetProfitNgn,
       status,
-      actor = auth.session.name,
     } = body;
+    const actor = auth.session.name;
 
     if (!id) {
       return attachRateLimitHeaders(
@@ -283,10 +283,10 @@ export async function PUT(request: Request) {
       NextResponse.json({ ok: true, id }),
       rateCheck.result
     );
-  } catch (err: any) {
+  } catch {
     return attachRateLimitHeaders(
       NextResponse.json(
-        { ok: false, error: err?.message || "Failed to update branch." },
+        { ok: false, error: "Failed to update branch." },
         { status: 500 }
       ),
       rateCheck.result
@@ -310,7 +310,7 @@ export async function DELETE(request: Request) {
   try {
     const { searchParams } = new URL(request.url);
     const id = searchParams.get("id") || "";
-    const actor = searchParams.get("actor") || auth.session.name;
+    const actor = auth.session.name;
 
     if (!id) {
       return attachRateLimitHeaders(
@@ -342,10 +342,10 @@ export async function DELETE(request: Request) {
       NextResponse.json({ ok: true, deletedId: id }),
       rateCheck.result
     );
-  } catch (err: any) {
+  } catch {
     return attachRateLimitHeaders(
       NextResponse.json(
-        { ok: false, error: err?.message || "Failed to delete branch." },
+        { ok: false, error: "Failed to delete branch." },
         { status: 500 }
       ),
       rateCheck.result

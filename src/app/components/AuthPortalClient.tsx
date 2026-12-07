@@ -16,8 +16,6 @@ import {
   INITIAL_ARTISANS,
   isSessionAuthenticated,
   loadArtisans,
-  loadLocalPasswordHashes,
-  saveLocalPasswordHash,
   setCurrentSessionUser,
   setRememberedEmail,
   UserAccessTier,
@@ -279,11 +277,6 @@ export default function AuthPortalClient({
 
     setSubmitting(true);
     try {
-      const localMatch = artisans.find(
-        (a) => a.email.toLowerCase() === cleanEmail
-      );
-      const localHashes = loadLocalPasswordHashes();
-
       const res = await fetch("/api/auth/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -291,8 +284,6 @@ export default function AuthPortalClient({
           email: cleanEmail,
           password,
           rememberMe,
-          fallbackAccount: localMatch,
-          fallbackPasswordHash: localHashes[cleanEmail],
         }),
       });
       const data = await res.json();
@@ -349,16 +340,12 @@ export default function AuthPortalClient({
       return;
     }
 
-    const knownClientAccount = artisans.some(
-      (a) => a.email.toLowerCase() === cleanEmail
-    );
-
     setSubmitting(true);
     try {
       const res = await fetch("/api/auth/forgot-password", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: cleanEmail, knownClientAccount }),
+        body: JSON.stringify({ email: cleanEmail }),
       });
       const data = await res.json();
 
@@ -417,10 +404,6 @@ export default function AuthPortalClient({
       return;
     }
 
-    const localMatch = artisans.find(
-      (a) => a.email.toLowerCase() === cleanEmail
-    );
-
     setSubmitting(true);
     try {
       const res = await fetch("/api/auth/reset-password", {
@@ -433,7 +416,6 @@ export default function AuthPortalClient({
           resetChallenge,
           rememberMe,
           autoSignIn: true,
-          fallbackAccount: localMatch,
         }),
       });
       const data = await res.json();
@@ -444,10 +426,6 @@ export default function AuthPortalClient({
         );
         focusAlert();
         return;
-      }
-
-      if (data.passwordHash) {
-        saveLocalPasswordHash(cleanEmail, data.passwordHash);
       }
 
       const updatedUser: ArtisanStaff = data.user;
@@ -507,7 +485,6 @@ export default function AuthPortalClient({
 
     setSubmitting(true);
     try {
-      const localHashes = loadLocalPasswordHashes();
       const targetEmail = sessionUser.email.toLowerCase();
       const res = await fetch("/api/auth/change-password", {
         method: "POST",
@@ -516,7 +493,6 @@ export default function AuthPortalClient({
           targetEmail,
           currentPassword,
           newPassword: nextSelfPassword,
-          fallbackPasswordHash: localHashes[targetEmail],
         }),
       });
       const data = await res.json();
@@ -525,10 +501,6 @@ export default function AuthPortalClient({
         setErrorMessage(data.error || "Unable to change password.");
         focusAlert();
         return;
-      }
-
-      if (data.passwordHash) {
-        saveLocalPasswordHash(targetEmail, data.passwordHash);
       }
 
       setCurrentPassword("");

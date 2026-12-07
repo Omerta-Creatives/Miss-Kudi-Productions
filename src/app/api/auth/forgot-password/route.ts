@@ -33,7 +33,6 @@ export async function POST(request: NextRequest) {
     const cleanEmail = String(body.email || "")
       .trim()
       .toLowerCase();
-    const knownClientAccount = Boolean(body.knownClientAccount);
 
     if (!cleanEmail || !cleanEmail.includes("@")) {
       return attachRateLimitHeaders(
@@ -52,6 +51,25 @@ export async function POST(request: NextRequest) {
       "Too many verification codes requested for this email. Please wait 15 minutes before trying again."
     );
     if (accountCheck.blocked) return accountCheck.blocked;
+
+    const resendApiKey = process.env.RESEND_API_KEY?.trim();
+    const allowDevPreview =
+      process.env.NODE_ENV === "development" &&
+      process.env.ALLOW_DEV_OTP_PREVIEW === "true";
+
+    if (!resendApiKey && !allowDevPreview) {
+      return attachRateLimitHeaders(
+        NextResponse.json(
+          {
+            ok: false,
+            error:
+              "Automated recovery email delivery is not configured. Please contact your Plant Admin or Superadmin HQ to rotate your password.",
+          },
+          { status: 503 }
+        ),
+        accountCheck.result
+      );
+    }
 
     let accountExists = INITIAL_ARTISANS.some(
       (a) => a.email.toLowerCase() === cleanEmail
@@ -72,23 +90,20 @@ export async function POST(request: NextRequest) {
           accountName = rows[0].name;
         }
       } catch {
-        // Fallback to seeded / client roster check
+        // Fallback to seeded roster check
       }
     }
 
-    if (!accountExists && knownClientAccount) {
-      accountExists = true;
-    }
-
+    // Uniform response when account does not exist to prevent account enumeration
     if (!accountExists) {
       return attachRateLimitHeaders(
-        NextResponse.json(
-          {
-            ok: false,
-            error: `No provisioned account found for "${cleanEmail}". Contact your Plant Admin or Superadmin HQ to be added to the roster first.`,
-          },
-          { status: 404 }
-        ),
+        NextResponse.json({
+          ok: true,
+          email: cleanEmail,
+          expiresInMinutes: Math.round(RESET_CODE_TTL_SECONDS / 60),
+          message:
+            "If a provisioned factory account matches that email, a 6-digit verification code has been dispatched.",
+        }),
         accountCheck.result
       );
     }
@@ -100,6 +115,10 @@ export async function POST(request: NextRequest) {
     if (getDatabaseConnectionString()) {
       try {
         await ensureAuthSchema();
+        await executeSqlQuery(
+          `UPDATE password_reset_tokens SET used_at = NOW() WHERE email = $1 AND used_at IS NULL`,
+          [cleanEmail]
+        );
         await executeSqlQuery(
           `INSERT INTO password_reset_tokens (id, email, code_hash, expires_at)
            VALUES ($1, $2, $3, $4)`,
@@ -123,7 +142,7 @@ export async function POST(request: NextRequest) {
           ]
         );
       } catch {
-        // Continue with stateless HMAC challenge seal
+        // Logged best-effort
       }
     }
 
@@ -136,29 +155,54 @@ export async function POST(request: NextRequest) {
 
     const originBoundMessage = `Your Miss Kudi Productions verification code is ${code}. Valid for 15 minutes.\n\n@${hostDomain} #${code}`;
 
+    if (resendApiKey) {
+      const fromAddress =
+        process.env.RESEND_FROM_EMAIL?.trim() ||
+        "Miss Kuddy Operations <no-reply@misskuddy.com>";
+      await fetch("https://api.resend.com/emails", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${resendApiKey}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          from: fromAddress,
+          to: [cleanEmail],
+          subject: "Miss Kuddy Operations — Password Reset Code",
+          text: originBoundMessage,
+        }),
+        signal: AbortSignal.timeout(6000),
+      }).catch(() => {});
+    }
+
     return attachRateLimitHeaders(
       NextResponse.json({
         ok: true,
         email: cleanEmail,
         expiresInMinutes: Math.round(RESET_CODE_TTL_SECONDS / 60),
         expiresAt: expiresAtIso,
-        resetChallenge,
-        message: `Sent a 6-digit verification code for ${cleanEmail} (valid for 15 minutes).`,
-        dispatchPreview: !process.env.RESEND_API_KEY
+        ...(allowDevPreview && !getDatabaseConnectionString()
+          ? { resetChallenge }
+          : {}),
+        message:
+          "If a provisioned factory account matches that email, a 6-digit verification code has been dispatched.",
+        ...(allowDevPreview
           ? {
-              otpCode: code,
-              originBoundSmsSample: originBoundMessage,
+              dispatchPreview: {
+                otpCode: code,
+                originBoundSmsSample: originBoundMessage,
+              },
             }
-          : undefined,
+          : {}),
       }),
       accountCheck.result
     );
-  } catch (err: any) {
+  } catch {
     return attachRateLimitHeaders(
       NextResponse.json(
         {
           ok: false,
-          error: err?.message || "Unable to issue password reset code.",
+          error: "Unable to process password recovery request.",
         },
         { status: 500 }
       ),

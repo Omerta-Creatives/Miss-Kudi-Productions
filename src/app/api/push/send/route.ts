@@ -1,5 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
-import { resolveRequestSession } from "../../../lib/auth-server";
+import {
+  guardSameOriginMutation,
+  resolveRequestSession,
+} from "../../../lib/auth-server";
 import { UserAccessTier } from "../../../lib/production-os";
 import {
   attachRateLimitHeaders,
@@ -9,6 +12,9 @@ import {
 import { recordAndDispatchNotification } from "../../../lib/web-push-server";
 
 export async function POST(request: NextRequest) {
+  const originBlocked = guardSameOriginMutation(request);
+  if (originBlocked) return originBlocked;
+
   const { blocked, result } = enforceRequestRateLimit(
     request,
     RATE_LIMIT_PROFILES.pushAction
@@ -97,9 +103,9 @@ export async function POST(request: NextRequest) {
       : ["superadmin", "admin", "staff"];
 
   const priority = body?.priority === "high" ? "high" : "normal";
-  const url = String(body?.url || "/dashboard").startsWith("/")
-    ? String(body.url)
-    : "/dashboard";
+  const rawUrl = String(body?.url || "/dashboard").trim();
+  const url =
+    rawUrl.startsWith("/") && !rawUrl.startsWith("//") ? rawUrl : "/dashboard";
 
   const dispatched = await recordAndDispatchNotification({
     title,

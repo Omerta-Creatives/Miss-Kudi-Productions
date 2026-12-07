@@ -116,10 +116,11 @@ export function getVapidKeys(): CachedVapidKeys {
   }
 
   const seedSecret =
+    process.env.BETTER_AUTH_SECRET?.trim() ||
     process.env.AUTH_SECRET?.trim() ||
     process.env.AUTH_SESSION_SECRET?.trim() ||
-    process.env.DATABASE_URL?.trim() ||
-    "miss-kuddy-global-resources-surulere-vapid-seed-2026";
+    getDatabaseConnectionString() ||
+    "mkp-local-dev-only-vapid-seed";
 
   const hash = crypto
     .createHash("sha256")
@@ -391,10 +392,57 @@ export async function listPushSubscriptions(): Promise<StoredPushSubscription[]>
   return Array.from(mem.values());
 }
 
+const ALLOWED_PUSH_HOST_SUFFIXES = [
+  "fcm.googleapis.com",
+  "android.googleapis.com",
+  ".push.services.mozilla.com",
+  "updates.push.services.mozilla.com",
+  ".push.apple.com",
+  ".notify.windows.com",
+  ".wns.windows.com",
+  ".push.samsungosp.com",
+];
+
+/**
+ * Validates that a Web Push subscription endpoint targets a trusted W3C browser
+ * push relay over HTTPS (port 443) and blocks SSRF against internal/arbitrary hosts.
+ */
+export function isAllowedWebPushEndpoint(rawEndpoint: string): boolean {
+  if (!rawEndpoint || rawEndpoint.length > 2048) return false;
+  try {
+    const parsed = new URL(rawEndpoint);
+    if (parsed.protocol !== "https:") return false;
+    if (parsed.port && parsed.port !== "443") return false;
+    if (parsed.username || parsed.password) return false;
+
+    const host = parsed.hostname.toLowerCase();
+    if (
+      !host ||
+      host === "localhost" ||
+      host.endsWith(".local") ||
+      host.endsWith(".internal") ||
+      host.includes(":") ||
+      /^\d{1,3}(\.\d{1,3}){3}$/.test(host)
+    ) {
+      return false;
+    }
+
+    return ALLOWED_PUSH_HOST_SUFFIXES.some((allowed) =>
+      allowed.startsWith(".") ? host.endsWith(allowed) : host === allowed
+    );
+  } catch {
+    return false;
+  }
+}
+
 export async function sendWebPushToSubscription(
   sub: StoredPushSubscription,
   payload: PushPayloadMessage
 ): Promise<{ ok: boolean; status: number }> {
+  if (!isAllowedWebPushEndpoint(sub.endpoint)) {
+    await removePushSubscription(sub.endpoint);
+    return { ok: false, status: 400 };
+  }
   try {
     const encryptedBody = encryptWebPushPayload(
       JSON.stringify(payload),
@@ -414,6 +462,8 @@ export async function sendWebPushToSubscription(
         Urgency: payload.priority === "high" ? "high" : "normal",
       },
       body: new Uint8Array(encryptedBody),
+      redirect: "error",
+      signal: AbortSignal.timeout(5000),
     });
 
     if (res.status === 404 || res.status === 410) {

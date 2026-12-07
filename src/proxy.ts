@@ -17,14 +17,35 @@ const PROTECTED_PREFIXES = [
   "/tracker",
 ];
 
+const isProd = process.env.NODE_ENV === "production";
+const CONTENT_SECURITY_POLICY = [
+  "default-src 'self'",
+  `script-src 'self' 'unsafe-inline'${isProd ? "" : " 'unsafe-eval'"}`,
+  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+  "img-src 'self' data: blob: https:",
+  "font-src 'self' data: https://fonts.gstatic.com",
+  "connect-src 'self'",
+  "worker-src 'self'",
+  "manifest-src 'self'",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "frame-ancestors 'none'",
+  ...(isProd ? ["upgrade-insecure-requests"] : []),
+].join("; ");
+
 function applySecurityHeaders(response: NextResponse): NextResponse {
   response.headers.set("X-Frame-Options", "DENY");
-  response.headers.set("Content-Security-Policy", "frame-ancestors 'none'");
+  response.headers.set("Content-Security-Policy", CONTENT_SECURITY_POLICY);
   response.headers.set("X-Content-Type-Options", "nosniff");
   response.headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
   response.headers.set(
     "Permissions-Policy",
     "camera=(), geolocation=(), microphone=()"
+  );
+  response.headers.set(
+    "Strict-Transport-Security",
+    "max-age=63072000; includeSubDomains; preload"
   );
   return response;
 }
@@ -63,11 +84,10 @@ export async function proxy(request: NextRequest) {
       return applySecurityHeaders(NextResponse.redirect(loginUrl));
     }
 
-    // Strict RBAC tier gate: only superadmin can enter /superadmin
+    // Strict RBAC tier gate: only verified superadmin sessions can enter /superadmin
     if (
       (pathname === "/superadmin" || pathname.startsWith("/superadmin/")) &&
-      session &&
-      session.accessTier !== "superadmin"
+      (!session || session.accessTier !== "superadmin")
     ) {
       const dashUrl = new URL("/dashboard", request.url);
       dashUrl.searchParams.set("notice", "superadmin_only");

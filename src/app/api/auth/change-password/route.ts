@@ -12,6 +12,7 @@ import {
   executeSqlQuery,
   getDatabaseConnectionString,
 } from "../../../lib/database";
+import { INITIAL_ARTISANS } from "../../../lib/production-os";
 import {
   attachRateLimitHeaders,
   enforceRequestRateLimit,
@@ -46,7 +47,6 @@ export async function POST(request: NextRequest) {
       .toLowerCase();
     const currentPassword = String(body.currentPassword || "");
     const newPassword = String(body.newPassword || "");
-    const fallbackPasswordHash = body.fallbackPasswordHash as string | undefined;
 
     const isSelf = targetEmail === actorSession.email.toLowerCase();
 
@@ -74,7 +74,10 @@ export async function POST(request: NextRequest) {
     }
 
     let existingDbHash: string | null = null;
-    let targetTier = "staff";
+    const seededTarget = INITIAL_ARTISANS.find(
+      (a) => a.email.toLowerCase() === targetEmail
+    );
+    let targetTier: string = seededTarget?.accessTier || "staff";
 
     if (getDatabaseConnectionString()) {
       try {
@@ -122,9 +125,8 @@ export async function POST(request: NextRequest) {
           rateCheck.result
         );
       }
-      const effectiveHash = existingDbHash || fallbackPasswordHash || null;
-      const currentValid = effectiveHash
-        ? await verifyPasswordHash(currentPassword, effectiveHash)
+      const currentValid = existingDbHash
+        ? await verifyPasswordHash(currentPassword, existingDbHash)
         : verifySeededDefaultPassword(targetEmail, currentPassword);
 
       if (!currentValid) {
@@ -153,6 +155,16 @@ export async function POST(request: NextRequest) {
            WHERE LOWER(email) = $1`,
           [targetEmail, nextHash]
         );
+        if (!isSelf) {
+          await executeSqlQuery(
+            `UPDATE auth_sessions SET revoked_at = NOW() WHERE LOWER(email) = $1 AND revoked_at IS NULL`,
+            [targetEmail]
+          ).catch(() => {});
+          await executeSqlQuery(
+            `DELETE FROM "session" WHERE "userId" IN (SELECT "id" FROM "user" WHERE LOWER("email") = $1)`,
+            [targetEmail]
+          ).catch(() => {});
+        }
         await executeSqlQuery(
           `INSERT INTO factory_audit_logs (id, action, actor, role, target_ref, summary)
            VALUES ($1,$2,$3,$4,$5,$6)`,
@@ -176,17 +188,16 @@ export async function POST(request: NextRequest) {
       NextResponse.json({
         ok: true,
         targetEmail,
-        passwordHash: nextHash,
         message: isSelf
           ? "Your password has been updated."
           : `Password updated for ${targetEmail}.`,
       }),
       rateCheck.result
     );
-  } catch (err: any) {
+  } catch {
     return attachRateLimitHeaders(
       NextResponse.json(
-        { ok: false, error: err?.message || "Unable to update password." },
+        { ok: false, error: "Unable to update password." },
         { status: 500 }
       ),
       rateCheck.result

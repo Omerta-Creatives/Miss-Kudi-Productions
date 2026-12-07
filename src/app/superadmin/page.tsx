@@ -22,7 +22,6 @@ import {
   loadOrders,
   saveArtisans,
   saveBranches,
-  saveLocalPasswordHash,
   setActiveBranchId,
   setCurrentSessionUser,
   SURULERE_BRANCH_ID,
@@ -450,14 +449,7 @@ export default function SuperadminHqPage() {
           password: newStaff.password.trim() || undefined,
           actor: currentUser.name,
         }),
-      })
-        .then((r) => r.json())
-        .then((resData) => {
-          if (resData?.passwordHash) {
-            saveLocalPasswordHash(created.email, resData.passwordHash);
-          }
-        })
-        .catch(() => {});
+      }).catch(() => {});
 
       const logs = appendAuditLog({
         action: "team.user_created",
@@ -526,14 +518,7 @@ export default function SuperadminHqPage() {
           password: nextPassword || undefined,
           actor: currentUser.name,
         }),
-      })
-        .then((r) => r.json())
-        .then((resData) => {
-          if (resData?.passwordHash) {
-            saveLocalPasswordHash(updatedRecord.email, resData.passwordHash);
-          }
-        })
-        .catch(() => {});
+      }).catch(() => {});
 
       const logs = appendAuditLog({
         action: "team.user_updated",
