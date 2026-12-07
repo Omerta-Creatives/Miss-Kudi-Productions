@@ -7,32 +7,6 @@ B2B apparel manufacturing platform and production management suite for **Miss Ku
 
 ---
 
-## Application Screenshots
-
-### 1. Public Atelier & Production Quote Studio (Desktop `1440×900`)
-
-| Production Journey Hero (`/`) | MOQ, Yardage & Size Ratio Estimator (`/quote`) |
-| --- | --- |
-| ![Landing Page Editorial Hero](public/screenshots/01-landing-atelier-desktop.png) | ![Live Quote & MOQ Estimator](public/screenshots/06-quote-estimator-desktop.png) |
-
-### 2. Staff Sign-In & Production Consoles (Desktop `1440×900`)
-
-| Staff & Plant Manager Sign-In (`/login`) | Executive HQ Console (`/superadmin`) |
-| --- | --- |
-| ![Staff and Admin Authentication Portal](public/screenshots/02-auth-portal-desktop.png) | ![Superadmin Executive HQ](public/screenshots/03-superadmin-hq-desktop.png) |
-
-| Plant Manager & Floor Station (`/dashboard`) | Production Floor, Materials & P&L (`/workspace`) |
-| --- | --- |
-| ![Plant Admin and Staff Console](public/screenshots/04-admin-dashboard-desktop.png) | ![Factory Operations Workspace](public/screenshots/05-factory-workspace-desktop.png) |
-
-### 3. Mobile-Responsive Experience (`390×844` Viewport)
-
-| Mobile Atelier Hero (`/`) | Mobile Staff Sign-In (`/login`) | Mobile Plant Console (`/dashboard`) |
-| --- | --- | --- |
-| ![Mobile Landing Hero](public/screenshots/07-mobile-landing-hero.png) | ![Mobile Auth Portal](public/screenshots/08-mobile-auth-portal.png) | ![Mobile Admin Dashboard](public/screenshots/09-mobile-admin-dashboard.png) |
-
----
-
 ## Core Capabilities
 
 ### 1. Public Marketing & Costing Studio
